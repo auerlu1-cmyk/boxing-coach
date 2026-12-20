@@ -119,6 +119,12 @@ background:radial-gradient(circle at 30% 35%,color-mix(in srgb,var(--c) 26%,#0b0
 .btn:disabled{opacity:.35;cursor:default;transform:none}
 details>summary{cursor:pointer;color:var(--mut);padding:14px 0 4px;font-weight:600}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dopt{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:62px;padding:10px 16px}
+.wrow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px}
+.wrow.today{outline:2px solid var(--txt)}
+.wday{display:flex;flex-direction:column}.wday b{font-size:19px}
+.wunits{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wunit{display:flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:4px 4px 4px 12px;min-height:48px}
+.wunit .sp{cursor:pointer;line-height:1.2}.wunit .btn{min-width:42px;padding:8px}
 /* Startbildschirm */
 body.who{grid-template-columns:1fr}body.who nav{display:none}
 .who{min-height:calc(100dvh - 100px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -145,7 +151,7 @@ body.who{grid-template-columns:1fr}body.who nav{display:none}
 .pl-main{cursor:pointer}
 .ministep{display:flex;align-items:center;gap:6px;margin-top:6px}.ministep b{font-size:21px;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
 @media (max-width:820px){
- .bld{grid-template-columns:1fr}.bside{position:static}.dgrid{grid-template-columns:1fr}
+ .bld{grid-template-columns:1fr}.bside{position:static}.dgrid{grid-template-columns:1fr}.wrow{grid-template-columns:1fr;gap:6px}.wday{flex-direction:row;gap:8px;align-items:baseline}
  .who h1{font-size:32px}.whog{gap:12px}.whot{width:calc(50% - 6px);padding:18px 10px}.whot b{font-size:20px}.ava{width:64px;height:64px;font-size:30px}
  .pl.pvm{grid-template-columns:1fr}.pl.pvm .anim svg{max-height:34vh}
  .pl .anim.mini{display:none}
@@ -354,11 +360,13 @@ const DEF={schedule:['tech',null,'kraft',null,'def','spar',null],overrides:{},cy
 let S;
 function load(){let o={};try{o=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
  S=Object.assign(JSON.parse(JSON.stringify(DEF)),o);S.clock=Object.assign({},DEF.clock,o.clock||{});S.equip=Object.assign({},DEF.equip,o.equip||{});
+ S.schedule=DAYS.map((d,i)=>[].concat((Array.isArray(S.schedule)?S.schedule:[])[i]||[]).filter(x=>typeof x==='string').slice(0,3));S.overrides={};
  S.custom=(Array.isArray(o.custom)?o.custom:[]).filter(c=>c&&c.id&&c.n);regCustom(S.custom);
  S.plans=(Array.isArray(o.plans)?o.plans:[]).concat(Array.isArray(o.tpl)?o.tpl:[]).map(normPlan).filter(p=>p.name&&p.blocks.length);S.plans.forEach((p,i)=>{if(!p.id)p.id='m'+i+Date.now().toString(36)});delete S.tpl;
  S.build=normPlan(o.build);if(!S.build.blocks.length)S.build.blocks=[newBlock()];S.build.cur=Math.min(S.build.blocks.length-1,Math.max(0,+(o.build&&o.build.cur)||0))}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen')}}
-const sched=wk=>(S.overrides[wk]||S.schedule).map(x=>WI(x)?x:null);
+const schedAll=wk=>S.schedule.map(a=>a.filter(x=>WI(x))); // alle Einheiten pro Wochentag
+const sched=wk=>schedAll(wk).map(a=>a[0]||null); // jeweils die erste Einheit des Tages
 const cycleWeek=d=>((Math.round((monday(d)-parseD(S.cycleStart))/6048e5)%4)+4)%4+1;
 const weekSessions=wk=>S.sessions.filter(s=>s.wk===wk&&s.wid!=='cold');
 const doneIn=(wk,wid)=>S.sessions.some(s=>s.wk===wk&&s.wid===wid);
@@ -904,11 +912,11 @@ more(){const t=(a,v,i,n,x)=>`<div class="card" data-a="${a}" data-v="${v}" style
  ${t('spar','','🤝','Partnertraining erfassen','Pratzen und Sparring nachtragen')}${S.equip.Coldplunge?t('cold','','❄️','Coldplunge erfassen','Als erledigt eintragen'):''}${t('nav','set','⚙️','Einstellungen','Wochenplan, Ansagen, Geräte, Datensicherung')}${t('whoGo','','👤','Person wechseln','Zurück zur Auswahl')}</div>`},
 who(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),col=['--tech','--spar','--rest','--kraft','--def','--plan'];
  return `<div class="who"><div class="eyebrow">Personal Boxing Coach · ${DAYS[di]}, ${dmy(now)}</div><h1>Wer trainiert?</h1>
- <div class="whog">${PROF.list.map((p,i)=>{const o=peek(p.id),x=((o.overrides&&o.overrides[wk])||o.schedule||DEF.schedule)[di],pl=typeof x==='string'&&x.slice(0,2)==='p:'?(Array.isArray(o.plans)?o.plans:[]).concat(PRESETS).find(y=>y&&y.id===x.slice(2)):null,
-   today=W[x]?W[x].n:pl?esc(clean(pl.name)):'Erholung',n=(Array.isArray(o.sessions)?o.sessions:[]).filter(y=>y.wk===wk&&y.wid!=='cold').length;
+ <div class="whog">${PROF.list.map((p,i)=>{const o=peek(p.id),xs=[].concat((o.schedule||DEF.schedule)[di]||[]),x=xs[0],pl=typeof x==='string'&&x.slice(0,2)==='p:'?(Array.isArray(o.plans)?o.plans:[]).concat(PRESETS).find(y=>y&&y.id===x.slice(2)):null,
+   today=(W[x]?W[x].n:pl?esc(clean(pl.name)):'Erholung')+(xs.length>1?' +'+(xs.length-1):''),n=(Array.isArray(o.sessions)?o.sessions:[]).filter(y=>y.wk===wk&&y.wid!=='cold').length;
   return `<button class="whot" data-a="who" data-id="${esc(p.id)}" style="--c:var(${col[i%col.length]})"><span class="ava">${esc(p.name.slice(0,1).toUpperCase())}</span><b>${esc(p.name)}</b><span class="mut">Heute: ${today}</span><span class="mut small">${n===1?'1 Einheit':n+' Einheiten'} diese Woche</span></button>`}).join('')}
   <button class="whot add" data-a="prof"><span class="ava">+</span><b>Neue Person</b><span class="mut small">Profil anlegen oder verwalten</span></button></div></div>`},
-home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),wid=s[di],cw=cycleWeek(now),done=wid&&doneIn(wk,wid);
+home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),tl=schedAll(wk)[di],fl=schedAll(wk).flat(),wid=tl.find(x=>!doneIn(wk,x))||tl[0]||null,cw=cycleWeek(now),done=wid&&doneIn(wk,wid);
  let hero;
  if(wid){const w=WI(wid);hero=`<div class="card hero ${wCls(wid)}"><div><div class="eyebrow">Heute · ${DAYS[di]}, ${dmy(now)}</div><h1>${w.n}</h1>
   <div class="mut" style="font-size:20px">${w.partner?'Partnertraining · Intensität mit dem Trainingspartner abstimmen':`ca. ${planMin(wid,wk,di,cw)} Minuten · ${S.hands?'läuft nach dem Start von selbst durch':'Intensität '+w.int}`}</div>
@@ -918,7 +926,7 @@ home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),wid=s
  else{let nx='';for(let i=1;i<=7;i++){const d=addDays(now,i),x=sched(iso(monday(d)))[dayIdx(d)];if(x){nx=`${DAYS[dayIdx(d)]} – ${WI(x).n}`;break}}
   hero=`<div class="card hero c-rest"><div><div class="eyebrow">Heute · ${DAYS[di]}, ${dmy(now)}</div><h1>Erholung</h1><div class="mut" style="font-size:20px">Nächste Einheit: ${nx||'–'}</div></div>
   <button class="btn big" data-a="nav" data-v="build">Trotzdem trainieren</button></div>`}
- const planned=s.filter(Boolean),nd=planned.filter(x=>doneIn(wk,x)).length;
+ const planned=fl,nd=planned.filter(x=>doneIn(wk,x)).length;
  const run=!P&&getRun(),real=S.sessions.filter(x=>x.wid!=='cold'),lastSp=real.filter(x=>x.wid==='spar'&&x.notes).slice(-1)[0];
  const bk=real.length>=4&&(!S.lastExport||(new Date()-parseD(S.lastExport))/864e5>28);
  const intro=S.seenIntro?'':`<div class="card" style="margin-bottom:14px"><div class="eyebrow">So führt dich die App</div><ul class="cl"><li><b>Vor dem Training:</b> Tablet auf laut stellen (nicht stumm) und gut sichtbar aufstellen. Der Bildschirm bleibt während des Trainings an.</li>
@@ -926,19 +934,19 @@ home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),wid=s
   <li><b>Vor jeder neuen Technikübung</b> zeigt eine Animation 20 Sekunden lang die Kernpunkte.</li><li><b>Eigene Pläne</b> stellst du unter «Pläne» zusammen. Unter «Woche» tippst du einen Tag an und wählst, was du trainierst.</li><li><b>Montag:</b> Für die Beinarbeit ein Kreuz aus Klebeband (zwei Streifen à ca. 1,5 m) auf den Boden kleben.</li>
   <li><b>Glocke:</b> 1× = Runde beginnt, 3× = Runde vorbei, Klacken = noch 10 Sekunden.</li></ul><button class="btn sm" data-a="introOk">Verstanden</button></div>`;
  return `${intro}${bk?`<div class="warn row"><span>💾 ${real.length} Einheiten sind nur auf diesem Gerät gespeichert${S.lastExport?' – letzte Sicherung '+dmy(parseD(S.lastExport)):''}.</span><span class="sp"></span><button class="btn sm" data-a="export">Jetzt sichern</button></div>`:''}${run?`<div class="warn row"><span>⏸ Unterbrochenes Training: <b>${esc(run.o.name)}</b> · Schritt ${run.i+1} von ${run.o.steps.length}</span><span class="sp"></span><button class="btn sm" data-a="runDrop">Verwerfen</button><button class="btn sm pri" data-a="runGo">Fortsetzen</button></div>`:''}${hero}
- <div class="row" style="margin-top:14px;gap:8px"><span class="mut">Etwas anderes trainieren:</span>${S.plans.slice(0,4).map(p=>`<button class="btn sm" data-a="go" data-w="p:${esc(p.id)}">▶ ${esc(planName(p))}</button>`).join('')}<button class="btn sm" data-a="nav" data-v="build">Alle Pläne</button><button class="btn sm" data-a="nav" data-v="clock">⏱ Boxuhr</button></div>
- ${s.some(x=>x==='tech'||x==='def'||x==='kraft')?`<div class="grid g2" style="margin-top:14px"><div class="card"><div class="eyebrow">Zykluswoche ${cw} / 4</div><h3 style="margin-top:6px">${FOCUS[cw-1][0]}</h3><div class="mut">Lernziel: ${FOCUS[cw-1][1]}</div></div>
-  ${s.includes('kraft')?`<div class="card"><div class="eyebrow">Zwift diese Woche</div><h3 style="margin-top:6px">${ZWIFT[cw-1].n}</h3><div class="mut">${ZWIFT[cw-1].min} Min. · RPE ${ZWIFT[cw-1].rpe}${S.ftp?' · FTP '+S.ftp+' W':''}</div></div>`:''}</div>`:''}
+ <div class="row" style="margin-top:14px;gap:8px"><span class="mut">Etwas anderes trainieren:</span>${tl.filter(x=>x!==wid).map(x=>`<button class="btn sm" data-a="go" data-w="${esc(x)}">▶ ${WI(x).n}</button>`).join('')}${S.plans.filter(p=>!tl.includes('p:'+p.id)).slice(0,4).map(p=>`<button class="btn sm" data-a="go" data-w="p:${esc(p.id)}">▶ ${esc(planName(p))}</button>`).join('')}<button class="btn sm" data-a="nav" data-v="build">Alle Pläne</button><button class="btn sm" data-a="nav" data-v="clock">⏱ Boxuhr</button></div>
+ ${fl.some(x=>x==='tech'||x==='def'||x==='kraft')?`<div class="grid g2" style="margin-top:14px"><div class="card"><div class="eyebrow">Zykluswoche ${cw} / 4</div><h3 style="margin-top:6px">${FOCUS[cw-1][0]}</h3><div class="mut">Lernziel: ${FOCUS[cw-1][1]}</div></div>
+  ${fl.includes('kraft')?`<div class="card"><div class="eyebrow">Zwift diese Woche</div><h3 style="margin-top:6px">${ZWIFT[cw-1].n}</h3><div class="mut">${ZWIFT[cw-1].min} Min. · RPE ${ZWIFT[cw-1].rpe}${S.ftp?' · FTP '+S.ftp+' W':''}</div></div>`:''}</div>`:''}
  ${lastSp?`<div class="card c-spar" style="margin-top:14px;border-left:6px solid var(--spar)"><div class="eyebrow">Aus dem letzten Sparring · ${dmy(parseD(lastSp.day))}</div><div style="margin-top:6px;white-space:pre-wrap">${esc(lastSp.notes)}</div><div class="mut small" style="margin-top:6px">Nimm dir das diese Woche im Shadowboxing bewusst vor.</div></div>`:''}
  <h2>Diese Woche · ${nd} / ${planned.length} Einheiten</h2><div class="week">${weekCards(wk,false)}</div>`},
 
 plan(){const now=new Date(),wk=iso(monday(now)),s=sched(wk),cw=cycleWeek(now),warn=[];
  for(let i=0;i<6;i++)if(s[i]&&s[i+1]&&WI(s[i]).hard&&WI(s[i+1]).hard)warn.push(`${DAYS[i]} und ${DAYS[i+1]}: zwei intensive Einheiten direkt hintereinander.`);
  return `<div class="eyebrow">Meine Woche</div><h1>Wochenplan</h1>
- <p class="mut">Tag antippen und auswählen, was du an diesem Wochentag trainierst. Die Auswahl gilt für jede Woche.</p>
+ <p class="mut">Mit «+ Hinzufügen» legst du eine Einheit auf einen Wochentag, mit ✕ entfernst du sie. Die Auswahl gilt für jede Woche.</p>
  ${warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')}
- <div class="week">${weekCards(wk)}</div>
- ${s.some(x=>x==='tech'||x==='def'||x==='kraft')?`<details style="margin-top:14px"><summary>Vier-Wochen-Zyklus und Zwift-Programm</summary>
+ ${weekRows(wk)}
+ ${schedAll(wk).flat().some(x=>x==='tech'||x==='def'||x==='kraft')?`<details style="margin-top:14px"><summary>Vier-Wochen-Zyklus und Zwift-Programm</summary>
  <h2>Vier-Wochen-Zyklus</h2><div class="card" style="padding:6px 8px"><table><tr><th>Woche</th><th>Technikschwerpunkt</th><th>Lernziel</th><th>Zwift</th></tr>
  ${FOCUS.map((f,i)=>`<tr class="${i+1===cw?'cur':''}"><td><b>${i+1}</b></td><td>${f[0]}</td><td>${f[1]}</td><td>${ZWIFT[i].n} · ${ZWIFT[i].min} Min. · RPE ${ZWIFT[i].rpe}</td></tr>`).join('')}</table></div>
  <h2>Zwift-Programm Woche ${cw}: ${ZWIFT[cw-1].n}</h2><div class="card" style="padding:6px 8px"><table><tr><th>Phase</th><th>Dauer</th><th>Intensität</th></tr>
@@ -1009,7 +1017,7 @@ lib(){const list=Object.values(EX).filter(e=>V.cat==='Alle'||e.c===V.cat);
 prog(){const now=new Date(),wk=iso(monday(now)),ws=weekSessions(wk),all=S.sessions.filter(s=>s.wid!=='cold');
  const weeks=[];for(let i=7;i>=0;i--)weeks.push(iso(addDays(monday(now),-7*i)));
  const wm=weeks.map(k=>weekSessions(k).reduce((a,s)=>a+(s.min||0),0)),mx=Math.max(60,...wm);
- let pl=0,dn=0;weeks.slice(4).forEach(k=>{if(k<S.since)return;const p=sched(k).filter(Boolean);pl+=p.length;dn+=p.filter(x=>doneIn(k,x)).length});
+ let pl=0,dn=0;weeks.slice(4).forEach(k=>{if(k<S.since)return;const p=schedAll(k).flat();pl+=p.length;dn+=p.filter(x=>doneIn(k,x)).length});
  const bars=`<svg viewBox="0 0 400 150" style="width:100%">${wm.map((m,i)=>{const h=110*m/mx;return `<rect x="${i*50+8}" y="${120-h}" width="34" height="${h}" rx="5" fill="${i===7?'#ff5a3c':'#3a4150'}"/><text x="${i*50+25}" y="${114-h}" fill="#f3f5f8" font-size="11" text-anchor="middle">${m||''}</text><text x="${i*50+25}" y="140" fill="#9aa3b2" font-size="11" text-anchor="middle">${dmy(parseD(weeks[i]))}</text>`}).join('')}</svg>`;
  const rp=all.filter(s=>s.rpe).slice(-14);
  const line=rp.length?`<svg viewBox="0 0 400 150" style="width:100%">${[2,4,6,8,10].map(v=>`<line x1="24" x2="396" y1="${135-v*12}" y2="${135-v*12}" stroke="#2b303a"/><text x="4" y="${139-v*12}" fill="#9aa3b2" font-size="11">${v}</text>`).join('')}
@@ -1064,10 +1072,16 @@ set(){const cw=cycleWeek(new Date());
  <div class="row"><button class="btn" data-a="export">⬇ Export (JSON)</button><button class="btn" data-a="import">⬆ Import</button><span class="sp"></span><button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button></div>
  <input type="file" id="imp" accept="application/json,.json" hidden></div>`}
 };
-function weekCards(wk){const s=sched(wk),tk=iso(new Date()),cw=cycleWeek(parseD(wk));
- return s.map((wid,i)=>{const d=addDays(parseD(wk),i),done=wid&&doneIn(wk,wid);
-  return `<div class="day ${wCls(wid)} ${iso(d)===tk?'today':''}" data-a="day" data-di="${i}"><div class="mut small"><b>${D2[i]}</b> ${dmy(d)}</div><div class="n">${wid?WI(wid).n:'<span class="mut">Erholung</span>'}</div>
-  ${wid?`<div class="mut small">${WI(wid).partner?'Partner':planMin(wid,wk,i,cw)+' Min.'} ${done?'<span style="color:var(--rest)">✓</span>':''}</div>`:'<div class="mut small">+ Einheit wählen</div>'}</div>`}).join('')}
+function weekCards(wk){const all=schedAll(wk),tk=iso(new Date()),cw=cycleWeek(parseD(wk));
+ return all.map((a,i)=>{const d=addDays(parseD(wk),i),part=a.some(x=>WI(x).partner),min=a.reduce((t,x)=>t+(WI(x).partner?0:planMin(x,wk,i,cw)),0);
+  return `<div class="day ${wCls(a[0])} ${iso(d)===tk?'today':''}" data-a="day" data-di="${i}"><div class="mut small"><b>${D2[i]}</b> ${dmy(d)}</div><div class="n">${a.length?a.map(x=>WI(x).n+(doneIn(wk,x)?' <span style="color:var(--rest)">✓</span>':'')).join('<br>'):'<span class="mut">Erholung</span>'}</div>
+  <div class="mut small">${a.length?(min?min+' Min.':'')+(part?(min?' · ':'')+'Partner':''):'+ Einheit wählen'}</div></div>`}).join('')}
+// Wochenplan als Liste: pro Tag die Einheiten mit ✕ und ein Knopf zum Hinzufügen
+function weekRows(wk){const all=schedAll(wk),tk=iso(new Date()),cw=cycleWeek(parseD(wk));
+ return all.map((a,i)=>{const d=addDays(parseD(wk),i);
+  return `<div class="wrow ${iso(d)===tk?'today':''}"><div class="wday"><b>${DAYS[i]}</b><span class="mut small">${dmy(d)}</span></div>
+  <div class="wunits">${a.map((x,j)=>`<span class="wunit ${wCls(x)}"><span class="sp" data-a="day" data-di="${i}"><b>${WI(x).n}</b><br><span class="mut small">${WI(x).partner?'Partner':planMin(x,wk,i,cw)+' Min.'}${doneIn(wk,x)?' · ✓ erledigt':''}</span></span><button class="btn sm ghost danger" data-a="dayRm" data-i="${i}" data-j="${j}" title="Entfernen">✕</button></span>`).join('')||'<span class="mut">Erholung</span>'}
+  ${a.length<3?`<button class="btn sm" data-a="dayAdd" data-di="${i}">+ Hinzufügen</button>`:''}</div></div>`}).join('')}
 
 function exModal(id){const e=EX[id],u=videoUrl(id),y=ytId(u);
  modal(`<div class="row"><div><div class="eyebrow">${e.c} · ${e.lv} · ${e.dur} · ${e.days}</div><h1>${e.n}</h1></div><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div>
@@ -1132,7 +1146,7 @@ const A={
  bLoad(d){const p=allPlans().find(x=>x.id===d.id);if(!p)return;const own=S.plans.includes(p);S.build=Object.assign(normPlan(JSON.parse(JSON.stringify(p))),{cur:0});if(!own)S.build.id='';if(!S.build.blocks.length)S.build.blocks=[newBlock()];save();render();toast(own?'Plan geladen':'Fertiger Plan geladen – anpassen und als eigenen Plan speichern')},
  bSave(){const b=S.build,n=clean($('#b_name').value).slice(0,60);if(!b.blocks.some(x=>x.items.length)){toast('Der Plan ist noch leer');return}if(!n){toast('Bitte einen Namen für den Plan eingeben');$('#b_name').focus();return}
   b.name=n;const p=normPlan(b),i=S.plans.findIndex(x=>x.id===b.id);p.blocks=p.blocks.filter(x=>x.items.length);if(i>=0)S.plans[i]=p;else{p.id=b.id='m'+Date.now().toString(36);S.plans.push(p)}save();render();toast(i>=0?'Plan aktualisiert':'Plan gespeichert')},
- bDel(){const b=S.build;S.plans=S.plans.filter(x=>x.id!==b.id);S.schedule=S.schedule.map(x=>x==='p:'+b.id?null:x);b.id='';save();render();toast('Plan gelöscht – der Entwurf bleibt stehen')},
+ bDel(){const b=S.build;S.plans=S.plans.filter(x=>x.id!==b.id);S.schedule=S.schedule.map(a=>a.filter(x=>x!=='p:'+b.id));b.id='';save();render();toast('Plan gelöscht – der Entwurf bleibt stehen')},
  bDay(d){const i=+d.i,k='p:'+S.build.id,old=S.schedule[i],was=old&&old!==k&&WI(old)?WI(old).n:'';S.schedule[i]=old===k?null:k;save();render();toast(old===k?DAYS[i]+': wieder frei':was?`${DAYS[i]}: ersetzt «${was}»`:DAYS[i]+': eingeplant')},
  bEdit(d){const p=planOf(d.w);V.view='build';if(p)A.bLoad({id:p.id});else render();$('#main').scrollTop=0},
  bStart(){const b=S.build,raw=planSteps(b);if(!raw.length){toast('Noch keine Übung gewählt');return}const steps=S.vidPre?addPreviews(raw,S.hands):raw;
@@ -1163,20 +1177,23 @@ const A={
  exDel(d){S.custom=S.custom.filter(c=>c.id!==d.id);delete S.videos[d.id];save();load();closeModal();render();toast('Übung gelöscht')},
  who(d){useProfile(d.id)},
  whoGo(){if(P&&$('#player').classList.contains('show')){toast('Während des Trainings nicht möglich');return}V.view='who';V.sel=null;render();$('#main').scrollTop=0},
- go(d){const now=new Date();if(!WI(d.w))return;closeModal();V.d={wid:d.w,o:defOpts(d.w,iso(monday(now)),dayIdx(now)),cw:cycleWeek(now)};A.start()},
- day(d){const i=+d.di,now=new Date(),wk=iso(monday(now)),cur=sched(wk)[i],w=cur&&WI(cur),cw=cycleWeek(now),
-   o=(v,l,sub)=>`<button class="btn dopt ${(cur||'')===v?'on':''}" data-a="daySet" data-i="${i}" data-v="${esc(v)}"><span>${l}</span>${sub?`<span class="small" style="opacity:.7;font-weight:400">${sub}</span>`:''}</button>`,
-   grp=(t,h)=>h?`<div class="bh">${t}</div><div class="dgrid">${h}</div>`:'',min=p=>mins(total(planSteps(p)))+' Min.';
+ go(d){const now=new Date();if(!WI(d.w))return;if(WI(d.w).partner)return A.spar();closeModal();V.d={wid:d.w,o:defOpts(d.w,iso(monday(now)),dayIdx(now)),cw:cycleWeek(now)};A.start()},
+ day(d){const i=+d.di,now=new Date(),wk=iso(monday(now)),a=schedAll(wk)[i],cw=cycleWeek(now);if(!a.length)return A.dayAdd(d);
   modal(`<div class="row"><div><div class="eyebrow">Wochenplan</div><h1>${DAYS[i]}</h1></div><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div>
-  ${w?`<div class="card ${wCls(cur)}" style="border-left:6px solid var(--c);margin-top:10px;padding:14px 16px"><div class="row"><div class="sp"><b>${w.n}</b><div class="mut small">${w.partner?'Partnertraining':planMin(cur,wk,i,cw)+' Minuten'}</div></div>
-   ${w.partner?'<button class="btn sm" data-a="spar">Erfassen</button>':`<button class="btn sm" data-a="open" data-w="${esc(cur)}" data-di="${i}">Ablauf</button><button class="btn sm pri" data-a="go" data-w="${esc(cur)}">▶ Jetzt starten</button>`}</div></div>`:''}
-  <p class="mut" style="margin:14px 0 0">Was trainierst du jeden ${DAYS[i]}?</p>
-  <div class="dgrid" style="margin-top:8px">${o('','Erholung','kein Training')}</div>
+  ${a.map((x,j)=>{const w=WI(x);return `<div class="card ${wCls(x)}" style="border-left:6px solid var(--c);margin-top:10px;padding:14px 16px"><div class="row"><div class="sp"><b>${w.n}</b><div class="mut small">${w.partner?'Partnertraining':planMin(x,wk,i,cw)+' Minuten'}${doneIn(wk,x)?' · ✓ diese Woche erledigt':''}</div></div>
+   ${w.partner?'<button class="btn sm" data-a="spar">Erfassen</button>':`<button class="btn sm" data-a="open" data-w="${esc(x)}" data-di="${i}">Ablauf</button><button class="btn sm pri" data-a="go" data-w="${esc(x)}">▶ Starten</button>`}<button class="btn sm ghost danger" data-a="dayRm" data-i="${i}" data-j="${j}" data-m="1" title="Entfernen">✕</button></div></div>`}).join('')}
+  ${a.length<3?`<p style="margin-top:14px"><button class="btn" data-a="dayAdd" data-di="${i}">+ Einheit hinzufügen</button></p>`:''}`)},
+ dayAdd(d){const i=+d.di,have=S.schedule[i],
+   o=(v,l,sub)=>have.includes(v)?'':`<button class="btn dopt" data-a="dayPut" data-i="${i}" data-v="${esc(v)}"><span>${l}</span>${sub?`<span class="small" style="opacity:.7;font-weight:400">${sub}</span>`:''}</button>`,
+   grp=(t,h)=>h?`<div class="bh">${t}</div><div class="dgrid">${h}</div>`:'',min=p=>mins(total(planSteps(p)))+' Min.';
+  modal(`<div class="row"><div><div class="eyebrow">${DAYS[i]}</div><h1>Einheit hinzufügen</h1></div><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div>
+  <p class="mut" style="margin:8px 0 0">Antippen, um die Einheit auf jeden ${DAYS[i]} zu legen.</p>
   ${grp('Meine Pläne',S.plans.map(p=>o('p:'+p.id,esc(planName(p)),min(p))).join(''))}
   ${grp('Fertige Pläne',PRESETS.map(p=>o('p:'+p.id,esc(p.name),min(p))).join(''))}
   ${grp('Programm mit Vier-Wochen-Zyklus',Object.keys(W).map(k=>o(k,W[k].n,W[k].partner?'mit Partner':'Intensität '+W[k].int)).join(''))}
   <p style="margin-top:14px"><button class="btn sm ghost" data-a="nav" data-v="build">+ Neuen Plan zusammenstellen</button></p>`)},
- daySet(d){const i=+d.i;S.schedule[i]=d.v||null;S.overrides={};save();closeModal();render();toast(DAYS[i]+': '+(d.v&&WI(d.v)?WI(d.v).n:'Erholung'))},
+ dayPut(d){const i=+d.i,a=S.schedule[i];if(!WI(d.v)||a.includes(d.v))return;if(a.length>=3){toast('Maximal 3 Einheiten pro Tag');return}a.push(d.v);save();closeModal();render();toast(DAYS[i]+': '+WI(d.v).n+' hinzugefügt')},
+ dayRm(d){const i=+d.i,a=S.schedule[i],x=a[+d.j];if(x==null)return;a.splice(+d.j,1);save();render();if(d.m){if(a.length)A.day({di:i});else closeModal()}toast(DAYS[i]+': '+(WI(x)?WI(x).n:'Einheit')+' entfernt')},
  bAdv(){S.adv=!S.adv;save();render()},
  pMain(d,el,e){if(e&&e.target.closest('.anim,.video,a'))return;pPrim()},
  sayTest(){const a=S.speak,b=S.sound;S.speak=S.sound=true;unlockAudio();lockAudio();say('Runde 1. Jab, Cross. Noch zehn Sekunden.',1);S.speak=a;S.sound=b},
