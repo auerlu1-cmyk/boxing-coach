@@ -374,10 +374,11 @@ const stanceName=s=>s==='south'?'Rechtsausleger (rechte Hand vorne)':'Linksausle
 const DEF={schedule:['tech',null,'kraft',null,'def','spar',null],overrides:{},cycleStart:iso(monday(new Date())),since:iso(monday(new Date())),
  ftp:null,ftpDate:null,ftpHist:[],sound:true,volume:.9,warn:true,caller:true,vidPre:true,autoNext:true,warmHold:true,vibrate:true,prep:10,kbRest:75,videos:{},goals:'Technik, Sparring, Kondition, Explosivität',
  equip:{Laufband:true,Springseil:true,'Klebeband (Bodenmarkierung)':true,'Zwift / Indoor-Rennrad':true,Pratzen:true,Boxhandschuhe:true,'Kettlebell 8 kg':true,Coldplunge:true},
- clock:{rounds:6,work:180,rest:60,cont:false,contMin:20,call:false},hands:true,speak:true,coach:true,adv:false,rate:.85,warm:'a',build:{id:'',name:'',warm:false,cool:false,cur:0,blocks:[]},plans:[],custom:[],sessions:[]};
+ clock:{rounds:6,work:180,rest:60,cont:false,contMin:20,call:false},hands:true,speak:false,coach:true,adv:false,rate:.85,warm:'a',build:{id:'',name:'',warm:false,cool:false,cur:0,blocks:[]},plans:[],custom:[],sessions:[]};
 let S;
 function load(){let o={};try{o=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
  S=Object.assign(JSON.parse(JSON.stringify(DEF)),o);S.clock=Object.assign({},DEF.clock,o.clock||{});S.equip=Object.assign({},DEF.equip,o.equip||{});
+ if(!o.snd2){S.speak=false;S.snd2=1} // Ansagen sind neu standardmässig aus (in den Einstellungen wieder einschaltbar)
  S.schedule=DAYS.map((d,i)=>[].concat((Array.isArray(S.schedule)?S.schedule:[])[i]||[]).filter(x=>typeof x==='string').slice(0,3));S.overrides={};
  S.custom=(Array.isArray(o.custom)?o.custom:[]).filter(c=>c&&c.id&&c.n);regCustom(S.custom);
  S.plans=(Array.isArray(o.plans)?o.plans:[]).concat(Array.isArray(o.tpl)?o.tpl:[]).map(normPlan).filter(p=>p.name&&p.blocks.length);S.plans.forEach((p,i)=>{if(!p.id)p.id='m'+i+Date.now().toString(36)});delete S.tpl;
@@ -480,24 +481,37 @@ function defOpts(wid,wk,di){const s=sched(wk),next=di<6?s[di+1]:sched(iso(addDay
 /* ============ Audio, Sprache, Wake Lock ============ */
 let AC,MG;const out=c=>{if(!MG){MG=c.createDynamicsCompressor();MG.connect(c.destination)}return MG};
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state!=='running')try{AC.resume()}catch(e){}return AC}
-// iPad/iPhone: Der Stumm-Modus schaltet Glocke und Signale stumm, die Sprachansage aber nicht. Ein stiller Dauerton
-// als normales Audio-Element stellt die Tonausgabe auf «Wiedergabe» um, damit die Glocke trotzdem hörbar ist.
-let SIL=null;
-function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- try{if(!SIL){const n=4410,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
-   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint32(28,22050,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
-   SIL=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));SIL.loop=true;SIL.setAttribute('playsinline','')}
-  const pr=SIL.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
- ac();if(TTS())try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
-function lockAudio(){try{if(SIL)SIL.pause()}catch(e){}}
+// Glocke, Klopfen und Signaltöne werden als fertige Tondateien im Browser erzeugt und über normale Audio-Elemente abgespielt.
+// Das ist auf iPad und iPhone zuverlässiger als die Web-Audio-Schnittstelle (die dort im Stumm-Modus schweigt und nach
+// Unterbrüchen stumm bleiben kann). Web Audio bleibt als Reserve, falls ein Audio-Element nicht abspielen darf.
+const SR=22050,SND={};
+function wavUrl(a){const n=a.length,b=new ArrayBuffer(44+2*n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+2*n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,2*n,true);
+ for(let i=0;i<n;i++)v.setInt16(44+2*i,Math.round(Math.max(-1,Math.min(1,a[i]))*32000),true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+// parts: [Startzeit, Frequenz, Dauer, Lautstärke, Rechteck?]
+function synth(dur,parts){const a=new Float32Array(Math.ceil(dur*SR));parts.forEach(q=>{const i0=Math.floor(q[0]*SR),n=Math.floor((q[2]+.05)*SR);
+  for(let i=0;i<n&&i0+i<a.length;i++){const t=i/SR,env=Math.min(1,t/.006)*Math.exp(-6.9*t/q[2]);let x=Math.sin(2*Math.PI*q[1]*t);if(q[4])x=x>=0?.7:-.7;a[i0+i]+=x*env*q[3]}});
+ let m=0;for(let i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));if(m>0)for(let i=0;i<a.length;i++)a[i]*=.95/m;return a}
+function sndInit(){if(SND.bell1||typeof Audio==='undefined')return;const B=[[1,.5],[2,.3],[2.76,.22],[4.07,.14],[5.4,.09]],
+  bl=n=>{const q=[];for(let k=0;k<n;k++)B.forEach(x=>q.push([k*.42,640*x[0],1.7/Math.sqrt(x[0]),x[1]]));return synth(n*.42+1.9,q)},
+  mk=(k,a)=>{try{const e=new Audio(wavUrl(a));e.preload='auto';e.setAttribute('playsinline','');SND[k]=e}catch(x){}};
+ mk('bell1',bl(1));mk('bell3',bl(3));mk('clack',synth(.5,[0,1,2].map(k=>[k*.14,1500,.08,1,1])));[520,660,880,1100].forEach(f=>mk('b'+f,synth(.3,[[0,f,.2,1]])))}
+// Beim ersten Tippen jedes Audio-Element einmal stumm anspielen – danach darf es auch ohne Tippen (vom Timer) abspielen
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}sndInit();
+ Object.values(SND).forEach(e=>{if(e._ok||e._real)return;e._ok=1;try{e.muted=true;const pr=e.play();if(pr&&pr.then)pr.then(()=>{if(!e._real){e.pause();try{e.currentTime=0}catch(x){}}e.muted=false},()=>{e.muted=false;e._ok=0})}catch(x){e.muted=false;e._ok=0}});
+ ac();if(S.speak&&TTS())try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function lockAudio(){}
+function snd(k,fb){if(!S.sound)return;sndInit();const e=SND[k];if(!e)return fb();try{e._real=1;e.muted=false;e.volume=Math.min(1,S.volume);if(e.readyState>0)e.currentTime=0;const pr=e.play();if(pr&&pr.catch)pr.catch(fb)}catch(x){fb()}}
 function tone(f,t,len,vol,type){const c=ac();if(!c||!S.sound)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol*S.volume),t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);
  o.connect(g);g.connect(out(c));o.start(t);o.stop(t+len+.05)}
-function bell(n){const c=ac();if(!c)return;for(let k=0;k<n;k++){const t=c.currentTime+.02+k*.42;
- [[1,.5],[2,.3],[2.76,.22],[4.07,.14],[5.4,.09]].forEach(p=>tone(640*p[0],t,1.7/Math.sqrt(p[0]),p[1]))}
- if(S.vibrate&&navigator.vibrate)navigator.vibrate(n>1?[200,100,200,100,200]:300)}
-function clack(){const c=ac();if(!c)return;for(let k=0;k<3;k++)tone(1500,c.currentTime+.02+k*.14,.07,.35,'square')}
-function beep(f){const c=ac();if(!c)return;tone(f||880,c.currentTime+.02,.16,.35)}
+function bell(n){snd(n>1?'bell3':'bell1',()=>bellWA(n));if(S.vibrate&&navigator.vibrate)navigator.vibrate(n>1?[200,100,200,100,200]:300)}
+function clack(){snd('clack',clackWA)}
+function beep(f){f=f||880;snd(SND['b'+f]||!SND.bell1?'b'+f:'b880',()=>beepWA(f))}
+function bellWA(n){const c=ac();if(!c)return;for(let k=0;k<n;k++){const t=c.currentTime+.02+k*.42;
+ [[1,.5],[2,.3],[2.76,.22],[4.07,.14],[5.4,.09]].forEach(p=>tone(640*p[0],t,1.7/Math.sqrt(p[0]),p[1]))}}
+function clackWA(){const c=ac();if(!c)return;for(let k=0;k<3;k++)tone(1500,c.currentTime+.02+k*.14,.07,.35,'square')}
+function beepWA(f){const c=ac();if(!c)return;tone(f||880,c.currentTime+.02,.16,.35)}
 const pick=a=>a[Math.random()*a.length|0];
 // Sprachansagen (Deutsch) – damit niemand auf den Bildschirm schauen oder tippen muss
 const spk=t=>String(t).replace(/\s*\([^)]*\)/g,'').replace(/\s[–-]\s/g,', ').replace(/Wdh\./g,'Wiederholungen').replace(/Sek\./g,'Sekunden').replace(/Min\./g,'Minuten').replace(/[«»]/g,'');
@@ -519,7 +533,7 @@ const isBoxEx=id=>!!id&&['Technik','Beinarbeit','Defensive'].includes(EX[id].c);
 let wl=null;
 async function wake(on){try{if(on){if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}else if(wl){await wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P&&P.running)wake(true)});
-document.addEventListener('pointerdown',()=>ac(),{once:true});
+['touchend','click'].forEach(t=>document.addEventListener(t,()=>unlockAudio(),{once:true,capture:true}));
 
 /* ============ Technik-Animationen ============ */
 // Seitenansicht: Boxer schaut nach rechts, Linksausleger (linke Hand und linker Fuss vorne). L = Führseite, R = Schlagseite.
@@ -949,7 +963,7 @@ home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),tl=sc
  const run=!P&&getRun(),real=S.sessions.filter(x=>x.wid!=='cold'),lastSp=real.filter(x=>x.wid==='spar'&&x.notes).slice(-1)[0];
  const bk=real.length>=4&&(!S.lastExport||(new Date()-parseD(S.lastExport))/864e5>28);
  const intro=S.seenIntro?'':`<div class="card" style="margin-bottom:14px"><div class="eyebrow">So führt dich die App</div><ul class="cl"><li><b>Vor dem Training:</b> Tablet auf laut stellen (nicht stumm) und gut sichtbar aufstellen. Der Bildschirm bleibt während des Trainings an.</li>
-  <li><b>Ohne Drücken:</b> Nach dem Start läuft die Einheit von selbst durch und sagt jede Übung an. Die grosse Fläche mit der Uhr antippen oder eine beliebige Taste drücken pausiert.</li>
+  <li><b>Ohne Drücken:</b> Nach dem Start läuft die Einheit von selbst durch. Die grosse Fläche mit der Uhr antippen oder eine beliebige Taste drücken pausiert.</li>
   <li><b>Vor jeder neuen Technikübung</b> zeigt eine Animation 20 Sekunden lang die Kernpunkte.</li><li><b>Eigene Pläne</b> stellst du unter «Pläne» zusammen. Unter «Woche» tippst du einen Tag an und wählst, was du trainierst.</li><li><b>Montag:</b> Für die Beinarbeit ein Kreuz aus Klebeband (zwei Streifen à ca. 1,5 m) auf den Boden kleben.</li>
   <li><b>Glocke:</b> 1× = Runde beginnt, 3× = Runde vorbei, Klacken = noch 10 Sekunden.</li></ul><button class="btn sm" data-a="introOk">Verstanden</button></div>`;
  return `${intro}${bk?`<div class="warn row"><span>💾 ${real.length} Einheiten sind nur auf diesem Gerät gespeichert${S.lastExport?' – letzte Sicherung '+dmy(parseD(S.lastExport)):''}.</span><span class="sp"></span><button class="btn sm" data-a="export">Jetzt sichern</button></div>`:''}${run?`<div class="warn row"><span>⏸ Unterbrochenes Training: <b>${esc(run.o.name)}</b> · Schritt ${run.i+1} von ${run.o.steps.length}</span><span class="sp"></span><button class="btn sm" data-a="runDrop">Verwerfen</button><button class="btn sm pri" data-a="runGo">Fortsetzen</button></div>`:''}${hero}
@@ -1073,8 +1087,8 @@ set(){const cw=cycleWeek(new Date());
   <label class="chk"><input type="checkbox" data-c="tog" data-k="warn" ${S.warn?'checked':''}> Warnsignal 10 Sek. vor Rundenende</label>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="caller" ${S.caller?'checked':''}> Kombinationen in freien Runden einblenden (alle 7–11 Sek., mit kurzem Signalton)</label>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="hands" ${S.hands?'checked':''}> <span><b>Training ohne Drücken</b> – die Einheit läuft von selbst durch. Grosse Fläche antippen oder beliebige Taste: Pause bzw. Weiter</span></label>
-  <label class="chk"><input type="checkbox" data-c="tog" data-k="speak" ${S.speak?'checked':''}> Sprachansagen (Übung, Pause, letzte 10 Sekunden, Kombinationen)</label>
-  <label class="chk"><input type="checkbox" data-c="tog" data-k="coach" ${S.coach?'checked':''}> Technikhinweise in Pause und Runde ansagen</label>
+  <label class="chk"><input type="checkbox" data-c="tog" data-k="speak" ${S.speak?'checked':''}> Sprachansagen zusätzlich zu Glocke und Klopfen (Übung, Pause, letzte 10 Sekunden, Kombinationen)</label>
+  <label class="chk"><input type="checkbox" data-c="tog" data-k="coach" ${S.coach?'checked':''}> Technikhinweise in Pause und Runde ansagen (nur mit Sprachansagen)</label>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="vidPre" ${S.vidPre?'checked':''}> Anleitung vor jeder neuen Technikübung zeigen (ohne Drücken 20 Sek., sonst wartet die Uhr)</label>
   <p class="mut small" style="margin:10px 0 0">Nur wenn «Training ohne Drücken» aus ist:</p>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="autoNext" ${S.autoNext?'checked':''}> Uhr startet zwischen den Übungen automatisch (aus = wartet jeweils auf «Weiter»)</label>
@@ -1146,7 +1160,7 @@ const A={
  clkPre(d){Object.assign(S.clock,{rounds:+d.r,work:+d.w,rest:+d.p,cont:false});save();render()},
  clkMode(d){S.clock.cont=d.v==='1';save();render()},
  clkStart(){const steps=clockSteps();startPlayer({wid:'free',name:'Boxuhr',steps,planned:mins(total(steps)),focus:FOCUS[cycleWeek(new Date())-1][0],cw:cycleWeek(new Date())})},
- bellTest(){const s=S.sound;S.sound=true;bell(1);setTimeout(clack,1400);S.sound=s},
+ bellTest(){const s=S.sound;S.sound=true;unlockAudio();bell(1);setTimeout(()=>{const x=S.sound;S.sound=true;clack();S.sound=x},1700);S.sound=s},
  clkCall(){S.clock.call=!S.clock.call;save();render()},
  bSec(d){V.sec=d.v;render()},
  bCur(d){S.build.cur=+d.i;save();render()},
