@@ -430,15 +430,18 @@ function makeArrow(scene) {
   return { g, set(a, b) { d.subVectors(b, a); const L = d.length(); if (L < 0.12) { g.visible = false; return; } g.visible = true; d.multiplyScalar(1 / L); const s = 0.06, e = L - 0.1; g.position.copy(a); g.quaternion.setFromUnitVectors(UP, d); shaft.position.set(0, (s + e - 0.1) / 2, 0); shaft.scale.set(1, Math.max(0.01, e - 0.1 - s), 1); tip.position.set(0, e - 0.055, 0); } };
 }
 
+// Bildqualität passt sich dem Gerät an: läuft es zu langsam, sinken zuerst Auflösung und Schattentakt. Die gefundene Stufe gilt auch für die nächste Übung.
+let QL = LITE ? 1 : 0; try { QL = Math.max(QL, Math.min(3, +localStorage.getItem('pbc_q') || 0)); } catch (e) { /* ohne Speicher */ }
+const QPR = [2, 1.25, 1, 0.8], QSH = [1, 2, 2, 3];
 // Betrachter für die eigene Figur: die App liefert pro Bild den Zustand (Gelenke, Gegner, Pfeile, Markierungen)
 export function mountPose(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LITE ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QPR[QL])); renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const cv = renderer.domElement, ov = document.createElement('canvas');
   el.style.position = 'relative';
-  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px;filter:contrast(1.07) saturate(1.12)';
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px' + (QL ? '' : ';filter:contrast(1.07) saturate(1.12)');
   ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px;touch-action:pan-y;cursor:grab';
   el.append(cv, ov);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070c); scene.fog = new THREE.Fog(0x05070c, 10, 26);
@@ -458,14 +461,14 @@ export function mountPose(el) {
   const arrows = [0, 1, 2, 3, 4].map(() => makeArrow(scene));
   const tapeM = new THREE.MeshStandardMaterial({ color: 0xe6c200, roughness: 0.6 }), tape = new THREE.Group();
   tape.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.006, 0.05), tapeM), new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.006, 1.1), tapeM)); scene.add(tape);
-  let w = 0, h = 0, dead = false;
+  let w = 0, h = 0, dead = false, fN = 0, qS = 0, qN = 0, qL = 0, qP = 0, qF = false;
   const T = new THREE.Vector3(), tmp = new THREE.Vector3();
   const proj = p => { tmp.copy(p).project(cam); return [(tmp.x + 1) / 2 * w, (1 - tmp.y) / 2 * h]; };
   return {
     render(st, c) {
       if (dead) return;
       const cw = el.clientWidth, ch = el.clientHeight || Math.round(cw / 1.6);
-      if (cw && (cw !== w || ch !== h)) { w = cw; h = ch; renderer.setSize(w, h, false); const dpr = Math.min(window.devicePixelRatio || 1, 2); ov.width = w * dpr; ov.height = h * dpr; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      if (cw && (cw !== w || ch !== h)) { w = cw; h = ch; renderer.setSize(w, h, false); const dpr = Math.min(window.devicePixelRatio || 1, QL ? 1.5 : 2); ov.width = w * dpr; ov.height = h * dpr; cam.aspect = w / h; cam.updateProjectionMatrix(); }
       if (!w) return;
       if (st.rig && !rig) rig = makeRigFighter(scene, typeof st.rig === 'string' ? st.rig : undefined);
       const useRig = !!(st.rig && rig && rig.ready);
@@ -499,6 +502,11 @@ export function mountPose(el) {
       cam.position.set(T.x - dist * Math.sin(y) * Math.cos(p), T.y + dist * Math.sin(p), T.z - dist * Math.cos(y) * Math.cos(p)); cam.lookAt(T);
       if (shake) { cam.position.x += Math.sin(st.now * 0.09) * shake; cam.position.y += Math.cos(st.now * 0.13) * shake; }
       const cd = new THREE.Vector2(cam.position.x, cam.position.z).normalize(); sides.forEach(o => { o.m.visible = o.n.dot(cd) < o.lim; });
+      if (rbOk) { // Bildrate beobachten (nach dem Laden), bei Bedarf eine Stufe tiefer
+        const d = st.now - qL; qL = st.now; if (++fN > 45 && d > 4 && d < 400) { qS += d; if (++qN >= 40) { const avg = qS / qN, setQ = q => { QL = q; fN = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QPR[q])); cv.style.filter = q ? '' : 'contrast(1.07) saturate(1.12)'; try { localStorage.setItem('pbc_q', q); } catch (e) { /* ohne Speicher */ } };
+          if (qP && avg > qP * 0.93) { setQ(QL - 1); qP = 0; qF = true; } // hat nichts gebracht (z. B. Stromsparmodus mit fester Bildrate): zurück und so lassen
+          else { qP = 0; if (!qF && QL < 3 && avg > (QL < 2 ? 21 : 27)) { qP = avg; setQ(QL + 1); } } qS = qN = 0; } } }
+      renderer.shadowMap.needsUpdate = !rbOk || fN % QSH[QL] === 0;
       renderer.render(scene, cam);
       // Beschriftungen und Markierungen über dem Bild
       const g = ov.getContext('2d'), s = ov.width / w; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, w, h);
@@ -953,6 +961,8 @@ function makeRbFighter(scene, name, style = 'me', opt = {}) {
       const arm = {}, gR = bareH ? 0.035 : gloveR, off = bareH ? 0.07 : 0.095;
       [['Left', L], ['Right', R]].forEach(([bn, s2]) => { const T = q(s2 + 'H'), E0 = q(s2 + 'E'), S0 = q(s2 + 'S'); T.y -= drop; arm[bn] = { T, hint: E0.clone().sub(S0), fd: T.clone().sub(E0).setY(T.y + drop - E0.y).normalize(), out: axL.clone().multiplyScalar(bn === 'Left' ? 1 : -1), s2 }; });
       const fist = o => opt.pads ? o.T.clone() : o.T.clone().addScaledVector(o.fd, off);
+      // Faust bleibt vor der eigenen Schulter (Blickrichtung), auch wenn der Oberkörper noch dreht – sonst klappt der Ellbogen nach hinten weg
+      if (!bareH || boxing) for (const bn in arm) { const o = arm[bn], fx = o.T.clone().sub(bn === 'Left' ? cL : cR).dot(fwdH), m = 0.17, x = m - fx; if (x > -0.05) o.T.addScaledVector(fwdH, x > 0.05 ? x : (x + 0.05) * (x + 0.05) / 0.2); }
       for (let it = 0; it < 2; it++) {
         for (const bn in arm) { const o = arm[bn], G = fist(o), d = G.clone().sub(headC), min = HEADR + gR; if (d.length() < min) { d.addScaledVector(fwdH, 0.05).addScaledVector(o.out, 0.05).normalize(); // so weit hinausschieben, bis der Handschuh die Wange nur noch berührt
             const g0 = G.clone().sub(headC), pd = g0.dot(d), t = -pd + Math.sqrt(Math.max(0, pd * pd - g0.lengthSq() + min * min)); o.T.addScaledVector(d, t); } }
@@ -969,9 +979,9 @@ function makeRbFighter(scene, name, style = 'me', opt = {}) {
         const pd = upC.clone().multiplyScalar(-0.7).addScaledVector(o.out, 0.6).addScaledVector(fwdC, -0.35); pd.addScaledVector(D, -pd.dot(D));
         let P = hp.addScaledVector(pd, 0.22); if (P.lengthSq() < 1e-6) P.copy(o.out); P.normalize();
         for (let n = 0; n < 4; n++) { const c = chain(bn + 'Arm', bn + 'ForeArm', S, o.T, P, 38, 0.985); // nicht in den Rumpf
-          const rel = c.E.clone().sub(cM), miss = halfW * 1.0 - rel.dot(o.out), w = sm01(0.0, 0.1, S.clone().sub(c.E).dot(upC)) * (1 - sm01(0.13, 0.25, c.E.clone().sub(S).dot(fwdC))); if (miss * w < 1e-3) break;
+          const rel = c.E.clone().sub(cM), miss = halfW * 0.84 - rel.dot(o.out), w = sm01(0.0, 0.1, S.clone().sub(c.E).dot(upC)) * (1 - sm01(0.13, 0.25, c.E.clone().sub(S).dot(fwdC))); if (miss * w < 1e-3) break;
           P.addScaledVector(o.out, miss * w / Math.max(0.08, c.h) * 1.1); P.addScaledVector(D, -P.dot(D)).normalize(); }
-        P = damp(bn + 'A', P, now, 0.045);
+        P = damp(bn + 'A', P, now, 0.07);
         const c = chain(bn + 'Arm', bn + 'ForeArm', S, o.T, P, 38, 0.985), du = c.E.clone().sub(S), dl = c.H.clone().sub(c.E);
         const Qu = dn(du, c.n).multiply(REST[bn + 'Arm']), Qf = dn(dl, c.n).multiply(REST[bn + 'ForeArm']);
         // Faust: in der Deckung Daumen zum Gesicht, beim geraden Schlag dreht sie bis zum Handrücken nach oben

@@ -7,4 +7,4 @@ Enthält three.js (MIT-Lizenz, siehe `lib/three/LICENSE`).
 
 Die 3D-Figuren in `modelle/` stammen aus der Microsoft Rocketbox Avatar Library (MIT-Lizenz, siehe `modelle/LICENSE-Rocketbox.md`).
 
-Die Bewegungen in `bewegung/` wurden per Posen-Erkennung (MediaPipe Pose) aus Trainingsvideos gewonnen und nachbearbeitet.
+Die Bewegungsabläufe sind im Code beschrieben und an Vorgaben aus Trainerhandbüchern (vor allem England Boxing) ausgerichtet und nachgemessen.
