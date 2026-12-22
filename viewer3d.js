@@ -68,24 +68,24 @@ function arenaEnv(renderer) {
 }
 function buildRing(scene) {
   const sides = []; // Seile und Ecken, die ausgeblendet werden, wenn sie zwischen Kamera und Figur liegen
-  const std = (color, rough = 0.8, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+  const std = (color, rough = 0.8, metal = 0) => LITE ? new THREE.MeshLambertMaterial({ color }) : new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   const add = (geo, mat, x, y, z, shadow) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
-    m.receiveShadow = true;
-    if (shadow) m.castShadow = true;
+    m.receiveShadow = !LITE || Array.isArray(mat);
+    if (shadow && !LITE) m.castShadow = true;
     scene.add(m);
     return m;
   };
   // Hallenboden und Ringpodest mit blauem Ringboden
   add(new THREE.PlaneGeometry(60, 60), std(0x07090e, 1), 0, -0.9, 0).rotation.x = -Math.PI / 2;
-  const skirt = new THREE.MeshStandardMaterial({ map: bannerTex(), roughness: 0.8, envMapIntensity: 0.2 });
+  const skirt = LITE ? new THREE.MeshLambertMaterial({ map: bannerTex() }) : new THREE.MeshStandardMaterial({ map: bannerTex(), roughness: 0.8, envMapIntensity: 0.2 });
   add(new THREE.BoxGeometry(7, 0.9, 7), [skirt, skirt, std(0x10131a, 0.9), std(0x10131a, 0.9), skirt, skirt], 0, -0.46, 0);
-  const canvasMat = new THREE.MeshStandardMaterial({ map: canvasTex(), roughness: 0.9, metalness: 0, envMapIntensity: 0.12, color: 0xb9c2d8 });
+  const canvasMat = LITE ? new THREE.MeshLambertMaterial({ map: canvasTex(), color: 0xb9c2d8 }) : new THREE.MeshStandardMaterial({ map: canvasTex(), roughness: 0.9, metalness: 0, envMapIntensity: 0.12, color: 0xb9c2d8 });
   add(new THREE.BoxGeometry(6.4, 0.04, 6.4), [std(0x0f2a6e, 0.9), std(0x0f2a6e, 0.9), canvasMat, std(0x0f2a6e, 0.9), std(0x0f2a6e, 0.9), std(0x0f2a6e, 0.9)], 0, -0.02, 0);
   // Lichtkegel der Scheinwerfer im Hallendunst
   const coneTex = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128); return new THREE.CanvasTexture(c); })();
-  [[1.2, 2.2, 0xfff1dc, 0.2], [-2.4, -1.6, 0x9db8ff, 0.13], [2.6, -2.4, 0xffd9c2, 0.1]].forEach(([x, z, col, op]) => {
+  (LITE ? [] : [[1.2, 2.2, 0xfff1dc, 0.2], [-2.4, -1.6, 0x9db8ff, 0.13], [2.6, -2.4, 0xffd9c2, 0.1]]).forEach(([x, z, col, op]) => {
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 2.7, 7.6, 40, 1, true), new THREE.MeshBasicMaterial({ color: col, map: coneTex, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }));
     cone.position.set(x * 0.55, 3.8, z * 0.55); cone.rotation.z = -x * 0.06; cone.rotation.x = z * 0.06; cone.renderOrder = 3; scene.add(cone);
     const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: col, fog: false })); lamp.position.set(x * 0.62, 7.55, z * 0.62); lamp.rotation.x = Math.PI / 2; scene.add(lamp);
@@ -125,7 +125,7 @@ function buildRing(scene) {
   const spot = new THREE.SpotLight(0xfff4e6, 330, 30, 0.55, 0.65, 2);
   spot.position.set(1.2, 7.5, 2.2);
   spot.castShadow = true;
-  spot.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048);
+  spot.shadow.mapSize.set(LITE ? 640 : 2048, LITE ? 640 : 2048);
   spot.shadow.bias = -0.0003;
   spot.shadow.normalBias = 0.02;
   spot.shadow.radius = 5;
@@ -134,9 +134,7 @@ function buildRing(scene) {
   rim.position.set(-3, 3.5, -4);
   scene.add(rim);
   const rim2 = new THREE.DirectionalLight(0xffa25e, 1.7); rim2.position.set(4, 3, -3.5); scene.add(rim2);
-  const fill = new THREE.DirectionalLight(0xffd9b8, 0.9);
-  fill.position.set(-4, 2.5, 4);
-  scene.add(fill);
+  if (!LITE) { const fill = new THREE.DirectionalLight(0xffd9b8, 0.9); fill.position.set(-4, 2.5, 4); scene.add(fill); }
   return sides;
 }
 
@@ -145,12 +143,12 @@ export function mount(el, cfg, onTime) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const cv = renderer.domElement;
-  cv.style.cssText = 'display:block;width:100%;height:auto;border-radius:10px;touch-action:pan-y;cursor:grab';
+  cv.style.cssText = 'display:block;width:100%;height:auto;border-radius:10px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:radial-gradient(circle at 50% 46%,rgba(0,0,0,0) 42%,rgba(0,0,0,.42) 100%)';
   el.appendChild(cv);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05070c);
@@ -432,17 +430,18 @@ function makeArrow(scene) {
 
 // Bildqualität passt sich dem Gerät an: läuft es zu langsam, sinken zuerst Auflösung und Schattentakt. Die gefundene Stufe gilt auch für die nächste Übung.
 let QL = LITE ? 1 : 0; try { QL = Math.max(QL, Math.min(3, +localStorage.getItem('pbc_q') || 0)); } catch (e) { /* ohne Speicher */ }
-const QPR = [2, 1.25, 1, 0.8], QSH = [1, 2, 2, 3];
+let half = false; export const halfRate = () => half;
+const QPR = [2, 1.25, 1, 0.8], QSH = [1, 1, 1, 1];
 // Betrachter für die eigene Figur: die App liefert pro Bild den Zustand (Gelenke, Gegner, Pfeile, Markierungen)
 export function mountPose(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QPR[QL])); renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const cv = renderer.domElement, ov = document.createElement('canvas');
   el.style.position = 'relative';
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px' + (QL ? '' : ';filter:contrast(1.07) saturate(1.12)');
-  ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px;touch-action:pan-y;cursor:grab';
+  ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:radial-gradient(circle at 50% 46%,rgba(0,0,0,0) 42%,rgba(0,0,0,.42) 100%)';
   el.append(cv, ov);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070c); scene.fog = new THREE.Fog(0x05070c, 10, 26);
   try { scene.environment = arenaEnv(renderer); } catch (e) { /* ohne Spiegelungen weiter */ }
@@ -461,7 +460,7 @@ export function mountPose(el) {
   const arrows = [0, 1, 2, 3, 4].map(() => makeArrow(scene));
   const tapeM = new THREE.MeshStandardMaterial({ color: 0xe6c200, roughness: 0.6 }), tape = new THREE.Group();
   tape.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.006, 0.05), tapeM), new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.006, 1.1), tapeM)); scene.add(tape);
-  let w = 0, h = 0, dead = false, fN = 0, qS = 0, qN = 0, qL = 0, qP = 0, qF = false;
+  let w = 0, h = 0, dead = false, fN = 0, qS = 0, qN = 0, qL = 0, qP = 0, qF = false, warm = false;
   const T = new THREE.Vector3(), tmp = new THREE.Vector3();
   const proj = p => { tmp.copy(p).project(cam); return [(tmp.x + 1) / 2 * w, (1 - tmp.y) / 2 * h]; };
   return {
@@ -474,9 +473,9 @@ export function mountPose(el) {
       const useRig = !!(st.rig && rig && rig.ready);
       // Realistische Figuren: werden beim ersten Bild geladen; bis dahin bleibt die Bühne leer, bei einem Fehler springt die gezeichnete Figur ein
       const fig = st.fig || 'm4', key = fig + (st.pads ? '|p' : '');
-      if (!rb || rb.key !== key) { if (rb) [rb.me, rb.opp, rb.ghost].forEach(x => x.dispose()); rb = { key, me: makeRbFighter(scene, fig, 'me'), opp: makeRbFighter(scene, fig === 'm1' ? 'm4' : 'm1', 'opp', { pads: !!st.pads }), ghost: makeRbFighter(scene, fig, 'ghost') }; }
+      if (!rb || rb.key !== key) { if (rb) [rb.me, rb.opp, rb.ghost].forEach(x => x.dispose()); warm = false; rb = { key, me: makeRbFighter(scene, fig, 'me'), opp: makeRbFighter(scene, 'm2', 'opp', { pads: !!st.pads }), ghost: makeRbFighter(scene, fig, 'ghost') }; }
       const rbOk = rb.me.ready && rb.opp.ready && rb.ghost.ready, rbBad = !!(rb.me.error || rb.opp.error || rb.ghost.error), old = rbBad;
-      rb.me.group.visible = rbOk; if (rbOk) { rb.me.setBare(!!st.bare); rb.ghost.setBare(!!st.bare); if (st.bare) { rb.me.setFist(st.fist ? 1 : st.kb ? 0.75 : 0); rb.ghost.setFist(st.fist ? 1 : st.kb ? 0.75 : 0); } rb.me.update(st.me, st.mir, st.now, st.pr, !!st.bare, !!st.lying, null, !!st.fist); }
+      rb.me.group.visible = rbOk && !st.fp; if (rbOk && !st.fp) { rb.me.setBare(!!st.bare); rb.ghost.setBare(!!st.bare); if (st.bare) { rb.me.setFist(st.fist ? 1 : st.kb ? 0.75 : 0); rb.ghost.setFist(st.fist ? 1 : st.kb ? 0.75 : 0); } rb.me.update(st.me, st.mir, st.now, st.pr, !!st.bare, !!st.lying, null, !!st.fist); }
       me.group.visible = old && !useRig; if (rig) rig.group.visible = old && useRig;
       if (old) (useRig ? rig : me).update(st.me, st.mir);
       kbell.g.visible = !!st.kb; if (st.kb) kbell.set(V3(st.kb.c), V3(st.kb.h));
@@ -490,7 +489,7 @@ export function mountPose(el) {
       arrows.forEach((a, i) => { const q = st.arrows[i]; if (q) a.set(V3(q[0]), V3(q[1])); else a.g.visible = false; });
       tape.visible = !!st.tape; if (st.tape) tape.position.set((st.tape[0] - 268) * K, 0.006, st.tape[1] * K);
       // Kamera lebt: langsames Schwenken und Atmen wie eine geführte Kamera (ruht, solange man selbst dreht)
-      const dr = st.drag ? 0 : 1, y = (c.yaw + dr * 1.6 * Math.sin(st.now / 2900)) * Math.PI / 180, p = Math.min(86, c.pitch + dr * 0.6 * Math.sin(st.now / 3700) + (st.top ? 38 : 0)) * Math.PI / 180, dist = (st.top ? 5.0 : 3.85) * (1 + dr * 0.012 * Math.sin(st.now / 4300));
+      const dr = st.drag ? 0 : 1, y = (c.yaw + dr * 1.6 * Math.sin(st.now / 2900)) * Math.PI / 180, p = Math.min(86, c.pitch + dr * 0.6 * Math.sin(st.now / 3700) + (st.top ? 38 : 0)) * Math.PI / 180, dist = (st.zoom || 1) * (w && h && w / h < 1 ? 1.5 : 1) * (st.top ? 5.0 : 3.85) * (1 + dr * 0.012 * Math.sin(st.now / 4300));
       const hitNow = !!st.imp && st.imp.amt > 0.35; if (hitNow && (!impOn || st.imp.id !== impId)) { impT = st.now; impId = st.imp.id; flash.position.copy(V3(st.imp.p)); shock.position.copy(flash.position);
         if (st.imp.spray) { sprT = sprLast = st.now; const o = flash.position, dx = st.imp.dir || 1; for (let n = 0; n < NS; n++) { sp[n * 3] = o.x; sp[n * 3 + 1] = o.y; sp[n * 3 + 2] = o.z; sv[n * 3] = dx * (0.6 + Math.random() * 1.6); sv[n * 3 + 1] = 0.3 + Math.random() * 1.5; sv[n * 3 + 2] = (Math.random() - 0.5) * 1.6; } } } impOn = hitNow;
       const sa2 = (st.now - sprT) / 520; spray.visible = sa2 >= 0 && sa2 < 1;
@@ -500,17 +499,20 @@ export function mountPose(el) {
       const shake = ia >= 0 && ia < 0.55 ? (1 - ia / 0.55) * 0.012 : 0;
       T.set(st.tx != null ? st.tx : st.top ? -0.3 : 0.02, st.ty != null ? st.ty : st.top ? 0.5 : 0.95, 0);
       cam.position.set(T.x - dist * Math.sin(y) * Math.cos(p), T.y + dist * Math.sin(p), T.z - dist * Math.cos(y) * Math.cos(p)); cam.lookAt(T);
+      const fv = st.fp ? (w / h < 1.05 ? 58 : 47) : 33; if (cam.fov !== fv) { cam.fov = fv; cam.updateProjectionMatrix(); }
+      if (st.fp) { const e = V3(st.fp.eye), a = V3(st.fp.at); cam.position.copy(e); cam.position.y += 0.012 * Math.sin(st.now / 310); cam.position.z += 0.016 * Math.sin(st.now / 570); cam.lookAt(a); }
       if (shake) { cam.position.x += Math.sin(st.now * 0.09) * shake; cam.position.y += Math.cos(st.now * 0.13) * shake; }
       const cd = new THREE.Vector2(cam.position.x, cam.position.z).normalize(); sides.forEach(o => { o.m.visible = o.n.dot(cd) < o.lim; });
       if (rbOk) { // Bildrate beobachten (nach dem Laden), bei Bedarf eine Stufe tiefer
         const d = st.now - qL; qL = st.now; if (++fN > 45 && d > 4 && d < 400) { qS += d; if (++qN >= 40) { const avg = qS / qN, setQ = q => { QL = q; fN = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QPR[q])); cv.style.filter = q ? '' : 'contrast(1.07) saturate(1.12)'; try { localStorage.setItem('pbc_q', q); } catch (e) { /* ohne Speicher */ } };
           if (qP && avg > qP * 0.93) { setQ(QL - 1); qP = 0; qF = true; } // hat nichts gebracht (z. B. Stromsparmodus mit fester Bildrate): zurück und so lassen
-          else { qP = 0; if (!qF && QL < 3 && avg > (QL < 2 ? 21 : 27)) { qP = avg; setQ(QL + 1); } } qS = qN = 0; } } }
+          else { qP = 0; if (!half && !qF && QL < 3 && avg > (QL < 2 ? 21 : 24)) { qP = avg; setQ(QL + 1); } else if (!half && (QL === 3 || qF) && avg > 20) half = true; } qS = qN = 0; } } }
       renderer.shadowMap.needsUpdate = !rbOk || fN % QSH[QL] === 0;
+      if (rbOk && !warm) { warm = true; const hid = []; scene.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } }); try { renderer.compile(scene, cam); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); } catch (e) { /* ohne Vorwärmen */ } hid.forEach(o => { o.visible = false; }); }
+      renderer.info.render.frame++; // three.js überspringt sonst nach einem Schattenbild die Skelett-Berechnung: der Körper liefe nur mit halber Bildrate
       renderer.render(scene, cam);
       // Beschriftungen und Markierungen über dem Bild
       const g = ov.getContext('2d'), s = ov.width / w; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, w, h);
-      const vg = g.createRadialGradient(w / 2, h * 0.46, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
       // Beschriftungen im Spiel-Stil: Markierung am Gelenk, feine Führungslinie, Schild mit Text – die Schilder weichen einander aus
       const FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif', fs = Math.max(11, Math.min(18, w / 40)), rr = Math.max(7, w / 62), pulse = 1 + 0.14 * Math.sin(st.now / 170);
       const rrect = (x, y0, bw, bh, r) => { g.beginPath(); g.moveTo(x + r, y0); g.arcTo(x + bw, y0, x + bw, y0 + bh, r); g.arcTo(x + bw, y0 + bh, x, y0 + bh, r); g.arcTo(x, y0 + bh, x, y0, r); g.arcTo(x, y0, x + bw, y0, r); g.closePath(); };
@@ -527,7 +529,7 @@ export function mountPose(el) {
       labs.forEach(L2 => { const age = Math.min(1, (st.now - labT.get(L2.q.text)) / 200), al = age * age * (3 - 2 * age), sl = (1 - al) * 8 * (L2.q.left ? 1 : -1), x = L2.x + sl, cy = L2.y + bh / 2, ex = L2.x + L2.bw / 2 < L2.a[0] ? x + L2.bw : x;
         marker(L2.a, al);
         g.globalAlpha = al * 0.9; g.strokeStyle = '#ffb020'; g.lineWidth = Math.max(1.2, w / 560); g.beginPath(); const dx = ex - L2.a[0], dy = cy - L2.a[1], dl = Math.hypot(dx, dy) || 1; g.moveTo(L2.a[0] + dx / dl * rr * 1.15, L2.a[1] + dy / dl * rr * 1.15); g.lineTo(ex, cy); g.stroke();
-        g.globalAlpha = al; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 2; rrect(x, L2.y, L2.bw, bh, bh * 0.32); g.fillStyle = 'rgba(10,12,18,.86)'; g.fill(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+        g.globalAlpha = al; if (!LITE) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 2; } rrect(x, L2.y, L2.bw, bh, bh * 0.32); g.fillStyle = 'rgba(10,12,18,.86)'; g.fill(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
         g.lineWidth = 1; g.strokeStyle = 'rgba(255,176,32,.55)'; g.stroke();
         g.fillStyle = '#ffb020'; rrect(ex === x ? x : x + L2.bw - 4, L2.y + bh * 0.22, 4, bh * 0.56, 2); g.fill();
         g.fillStyle = '#ffffff'; g.fillText(L2.q.text, x + padX + (ex === x ? 4 : 0), cy + 0.5); g.globalAlpha = 1; });
@@ -543,7 +545,7 @@ export function mountPose(el) {
         const items = st.legend || []; let tot = 0; const ws2 = items.map(q => { const m = g.measureText(q[1]).width + lf * 1.5; tot += m + lf; return m; });
         if (items.length) { rrect(10, ly - lf * 1.05, tot + lf * 0.6, lf * 2.1, lf * 1.05); g.fillStyle = 'rgba(10,12,18,.62)'; g.fill(); }
         let lx = 10 + lf * 0.8; items.forEach((q, n) => { g.fillStyle = q[0]; g.beginPath(); g.arc(lx + lf * 0.35, ly, lf * 0.38, 0, 7); g.fill(); g.fillStyle = '#e8ebf1'; g.fillText(q[1], lx + lf * 1.05, ly + 0.5); lx += ws2[n] + lf; });
-        g.font = `500 ${lf * 0.92}px ${FONT}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.4)'; g.fillText('Ziehen = Ansicht drehen', w - 14, ly + 0.5); }
+        g.font = `500 ${lf * 0.92}px ${FONT}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.4)'; if (!st.fp && !st.les) g.fillText('Ziehen = Ansicht drehen', w - 14, ly + 0.5); }
     },
     dispose() { dead = true; renderer.dispose(); renderer.forceContextLoss(); cv.remove(); ov.remove(); }
   };
