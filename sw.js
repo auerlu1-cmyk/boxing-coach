@@ -1,5 +1,5 @@
 // Offline-Cache: Netz zuerst (damit Updates ankommen), sonst Cache.
-const C = 'pbc-v13';
+const C = 'pbc-v15';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './viewer3d.js',
   './lib/three/build/three.module.js', './lib/three/examples/jsm/loaders/FBXLoader.js', './lib/three/examples/jsm/loaders/GLTFLoader.js',
   './lib/three/examples/jsm/utils/SkeletonUtils.js', './lib/three/examples/jsm/utils/BufferGeometryUtils.js',

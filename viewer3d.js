@@ -542,10 +542,10 @@ export function mountPose(el) {
           g.fillStyle = on ? '#0b0d10' : q.done ? '#ffffff' : 'rgba(255,255,255,.5)'; g.font = `800 ${q.t.length > 2 ? cs * 0.62 : cs * 1.12}px ${FONT}`; g.fillText(q.t, 0, q.t.length > 2 ? 1 : cs * 0.04); g.restore(); }); }
       // Legende als ruhige Leiste unten
       if (w > 380) { const lf = Math.max(11, fs * 0.74), ly = h - lf * 1.55; g.font = `600 ${lf}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-        const items = st.legend || []; let tot = 0; const ws2 = items.map(q => { const m = g.measureText(q[1]).width + lf * 1.5; tot += m + lf; return m; });
+        const items = st.clean ? [] : st.legend || []; let tot = 0; const ws2 = items.map(q => { const m = g.measureText(q[1]).width + lf * 1.5; tot += m + lf; return m; });
         if (items.length) { rrect(10, ly - lf * 1.05, tot + lf * 0.6, lf * 2.1, lf * 1.05); g.fillStyle = 'rgba(10,12,18,.62)'; g.fill(); }
         let lx = 10 + lf * 0.8; items.forEach((q, n) => { g.fillStyle = q[0]; g.beginPath(); g.arc(lx + lf * 0.35, ly, lf * 0.38, 0, 7); g.fill(); g.fillStyle = '#e8ebf1'; g.fillText(q[1], lx + lf * 1.05, ly + 0.5); lx += ws2[n] + lf; });
-        g.font = `500 ${lf * 0.92}px ${FONT}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.4)'; if (!st.fp && !st.les) g.fillText('Ziehen = Ansicht drehen', w - 14, ly + 0.5); }
+        g.font = `500 ${lf * 0.92}px ${FONT}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.4)'; if (!st.fp && !st.les && !st.clean) g.fillText('Ziehen = Ansicht drehen', w - 14, ly + 0.5); }
     },
     dispose() { dead = true; renderer.dispose(); renderer.forceContextLoss(); cv.remove(); ov.remove(); }
   };

@@ -375,6 +375,21 @@ nav button:not(.on) b{filter:grayscale(1) brightness(1.7)}nav .nme b{filter:none
  .pl.run .phint{position:static;margin-top:6px;font-size:14px}.pl.run{grid-template-rows:auto 1fr auto auto}
  .pl .anim.mini{display:block;flex:none}.pl .anim.mini .p3v,.pl .anim.mini .m3v{max-width:calc(36vh*1.6);width:100%}.pl .anim.mini canvas{max-height:none}.pl.paused .anim.mini{display:none}}
 @media (max-width:640px){.quick{grid-template-columns:1fr 1fr}.wog2{grid-template-columns:1fr}.pic{width:96px}.exg{grid-template-columns:1fr 1fr}.exgo{grid-template-columns:1fr 1fr}.exgo .pri{grid-column:1/-1}.lesc>.pic{width:100%}.lesl .pic{display:none}.tipp{grid-template-columns:1fr}nav .nme{display:none!important}}
+.pvh{align-items:center;flex-wrap:nowrap;gap:14px}.pvh .btn{white-space:nowrap;flex:none}.pl.pvm .pl-time.pvc{font-size:clamp(54px,8.5vw,104px)}.pl.k-rest.pvm .anim>.row{display:none}
+
+/* Trainingsbild: Animation, was zu tun ist, drei Knöpfe */
+.pl.ein{display:flex;flex-direction:column;gap:12px;grid-template-columns:none;grid-template-rows:none;padding:max(18px,env(safe-area-inset-top)) 24px 20px;overflow-y:auto}
+.pl.ein .anim.big{flex:1;min-height:240px;margin:0;padding:0;border:0;background:none;overflow:hidden}.pl.ein .big .p3v{max-width:none;width:100%;height:100%;min-height:240px;aspect-ratio:auto;border-radius:18px}.pl.ein .anim.big canvas,.pl.ein .anim.big svg{max-height:none}
+.pl.ein .bar{flex:none;margin:0;height:8px}.ph{display:flex;align-items:center;gap:20px}.phl{flex:1;min-width:0}.pl.ein .pl-top{font-size:17px;letter-spacing:1px}.pl.ein .pl-title{font-size:clamp(26px,4.2vw,46px)!important;margin-top:2px;text-wrap:balance}
+.pl.ein .pl-time{flex:none;font-size:clamp(64px,12vw,128px)!important;letter-spacing:-2px;margin:0;line-height:.95}.pl.ein .pl-time[hidden]{display:none}.pl.ein .pl-time.rp{font-size:clamp(34px,5.4vw,60px)!important;letter-spacing:-1px;max-width:46%;text-align:right}
+.pw{margin:0;font-size:clamp(18px,2.5vw,24px);line-height:1.35;color:#dfe4ee}.pcs{margin:0;padding:0;list-style:none;counter-reset:c;display:grid;gap:10px}.pcs li{counter-increment:c;display:flex;gap:12px;align-items:flex-start;font-size:clamp(17px,2.3vw,21px);line-height:1.3;font-weight:600}.pcs li::before{content:counter(c);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--rest);color:#08130d;font-size:15px;font-weight:800}
+#modal .pcs{margin:14px 0}#modal .pw{margin-top:12px}
+.psw{font-weight:750;font-size:20px;color:var(--kraft)}.pl.ein:not(:has(.anim)) .ph{flex:1;flex-direction:column;justify-content:center;text-align:center}.pl.ein:not(:has(.anim)) .phl{flex:none}.pl.ein:not(:has(.anim)) .pl-time{font-size:clamp(110px,26vw,300px)!important}
+.pl.ein .pl-ctl,.pl.les .pl-ctl{display:grid!important;grid-template-columns:1fr 1fr 1.7fr;gap:12px;margin:4px 0 0;flex:none}.pl.ein .pl-ctl .btn,.pl.les .pl-ctl .btn{min-height:76px;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px}.pl.ein .pl-ctl .btn.pri,.pl.les .pl-ctl .btn.pri{font-size:26px;grid-column:auto;grid-row:auto}.pl.ein .pl-ctl .btn::after,.pl.les .pl-ctl .btn::after{display:none!important}
+.pl.les .lcap{min-height:clamp(96px,14vh,170px)}.stopm{display:grid;gap:12px;margin-top:18px}.stopm .btn{min-height:76px}
+.exgo{grid-template-columns:1fr 1.7fr!important}.exgo .btn{text-decoration:none}.exgo .pri{grid-column:auto!important}.actl summary{justify-content:center;font-size:15px;color:var(--mut);font-weight:550}
+@media (min-width:900px){.pl.ein .pcs{grid-template-columns:repeat(3,1fr);gap:20px}.pl.ein .pcs li{font-size:18px}.pl.ein .pw{font-size:21px}.pl.ein .pl-ctl .btn{min-height:68px}}
+@media (max-width:640px){.pl.ein{padding-left:14px;padding-right:14px;gap:9px}.pl.ein .anim.big,.pl.ein .big .p3v{min-height:200px}.pl.ein .pl-ctl .btn,.pl.les .pl-ctl .btn{min-height:62px;font-size:18px}.pl.ein .pl-ctl .btn.pri,.pl.les .pl-ctl .btn.pri{font-size:20px}}
 </style>
 </head>
 <body>
@@ -734,8 +749,9 @@ function buildSteps(wid,o,cw){let a=[];const pl=planOf(wid);if(pl)return planSte
 function clockSteps(){const c=S.clock;if(c.cont)return[c.contMin?st('','Durchgehend','round',c.contMin*60,{r:true,call:c.call?2:0}):st('','Stoppuhr','reps',0,{est:0,open:true})];
  const a=[];for(let i=1;i<=c.rounds;i++){a.push(st('',`Runde ${i}`,'round',c.work,{sub:`${i} von ${c.rounds}`,r:true,call:c.call?2:0}));if(c.rest&&i<c.rounds)a.push(st('','Pause','rest',c.rest,{sub:`nach Runde ${i}`}))}return a}
 // Vor jeder neuen Technikuebung: Pause wird zur Video-Pause (wartet), sonst eigener Video-Schritt
-function addPreviews(steps,auto){const seen=new Set(),o=[];steps.forEach(s=>{if(s.ex&&(s.k==='round'&&isBoxEx(s.ex)||ANIM[s.ex]&&ANIM[s.ex].solo)&&!seen.has(s.ex)){seen.add(s.ex);const p=o[o.length-1];
- if(p&&p.k==='rest'){p.hold=!auto;p.pv=s.ex}else o.push(st(s.b,'Anleitung: '+s.t,'vid',auto?20:0,{pv:s.ex,est:0}))}o.push(s)});return o}
+// Jede Pause zeigt die Anleitung der nächsten Übung. Kommt eine neue Übung ohne Pause davor, gibt es zusätzlich 20 Sekunden Anleitung (abschaltbar).
+function addPreviews(steps,auto,extra){const seen=new Set(),o=[];steps.forEach(s=>{if(s.ex&&s.k!=='rest'&&(ANIM[s.ex]||hasM3(s.ex))){const p=o[o.length-1],neu=!seen.has(s.ex);seen.add(s.ex);
+ if(p&&p.k==='rest'){p.hold=!auto&&extra&&neu;p.pv=s.ex}else if(extra&&neu)o.push(st(s.b,'Anleitung: '+s.t,'vid',auto?20:0,{pv:s.ex,est:0}))}o.push(s)});return o}
 const total=steps=>steps.reduce((a,s)=>a+(s.d||s.est||0),0);
 function defOpts(wid,wk,di){const s=sched(wk),next=di<6?s[di+1]:sched(iso(addDays(parseD(wk),7)))[0];
  return wid==='def'?{light:next==='spar'}:wid==='kraft'?{zwift:'timer',kb:3}:{}}
@@ -1053,9 +1069,9 @@ Object.values(ANIM).forEach(a=>a.d3=1); // alle Übungen in 3D
 const P3=new Set();
 const AN={slow:true,t0:0,raf:0,step:null};
 const animBox=(id,url)=>RX[id]?`<div class="anim" data-anim="${id}"><div class="p3v"></div><div class="acap"></div></div>`:hasM3(id)?m3Box(id,url):`<div class="anim" data-anim="${id}">${ANIM[id].d3?'<div class="p3v"></div>':'<svg viewBox="14 0 626 384"></svg>'}<div class="acap"></div>
- ${ANIM[id].d3?'<div class="row" style="justify-content:center;gap:8px;margin-bottom:8px"><span class="mut small">Ansicht:</span>'+[['auto','Auto'],['schraeg','Schräg'],['seite','Seite'],['vorne','Von vorne'],['hinten','Von hinten'],['oben','Von oben']].map(v=>`<button class="btn sm" data-a="anView" data-v="${v[0]}">${v[1]}</button>`).join('')+'</div>':''}<div class="row" style="justify-content:center;gap:8px">
+ <details class="actl"><summary>Langsam und aus anderen Winkeln ansehen</summary>${ANIM[id].d3?'<div class="row" style="justify-content:center;gap:8px;margin-bottom:8px"><span class="mut small">Ansicht:</span>'+[['auto','Auto'],['schraeg','Schräg'],['seite','Seite'],['vorne','Von vorne'],['hinten','Von hinten'],['oben','Von oben']].map(v=>`<button class="btn sm" data-a="anView" data-v="${v[0]}">${v[1]}</button>`).join('')+'</div>':''}<div class="row" style="justify-content:center;gap:8px">
  <button class="btn sm" data-a="anStep" data-d="-1">◀ Phase</button><button class="btn sm" data-a="anPlay">${AN.step==null?'❚❚ Anhalten':'▶ Abspielen'}</button><button class="btn sm" data-a="anStep" data-d="1">Phase ▶</button>
- <button class="btn sm" data-a="anSpd">${AN.slow?'Zeitlupe: an':'Zeitlupe: aus'}</button>${url?`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">▶ Video ansehen${vLen(id)&&!S.videos[id]?' ('+vLen(id)+')':''}</a>`:''}</div></div>`;
+ <button class="btn sm" data-a="anSpd">${AN.slow?'Zeitlupe: an':'Zeitlupe: aus'}</button></div></details></div>`;
 function animStart(){m3Mount();if(AN.raf)return;const loop=now=>{if(B3&&B3.halfRate&&B3.halfRate()&&now-(AN.lt||0)<26&&now>=(AN.lt||0)){AN.raf=requestAnimationFrame(loop);return}AN.lt=now;const els=document.querySelectorAll('.anim[data-anim]');P3.forEach(e=>{if(!e.isConnected){try{e._v.dispose()}catch(x){}e._v=null;P3.delete(e)}});if(!els.length){AN.raf=0;return}els.forEach(e=>animDraw(e,now));AN.raf=requestAnimationFrame(loop)};AN.raf=requestAnimationFrame(loop)}
 // Die Frauenfigur hat kürzere Arme: sie steht entsprechend näher am Ziel (rk = Anteil je Phase, bei Haken weniger)
 const REACH2=18,FEM=()=>!!PROF&&!!curProf()&&curProf().fig==='f2';
@@ -1165,12 +1181,11 @@ function lesSteps(id){const n=LI(id),L=LES[n],b=`Lektion ${n+1} · ${L.n}`,K='L.
 const lesMin=id=>Math.max(1,Math.round(lesSteps(id).reduce((a,s)=>a+s.d,0)/60));
 // Bildschirm einer Lektion: grosses Bild, darunter ein Merksatz
 function lesScreen(s,nx){const all=P.steps.filter(x=>!x.prep&&x.k!=='rest'),gi=all.indexOf(s),run=P.running;
- return `<div data-a="pMain" class="pl les k-${s.k} ${run?'run':'paused'}"><div class="lh"><div><div class="pl-top">${esc(s.b)}</div><div class="lst">${esc(s.t)}</div></div><span class="sp"></span><div class="lt" id="pt"></div></div>
+ return `<div data-a="pMain" class="pl les k-${s.k} ${run?'run':'paused'}"><div class="lh"><div><div class="pl-top">${run?'':'Pausiert · '}${esc(s.b)}</div><div class="lst">${esc(s.t)}</div></div><span class="sp"></span><div class="lt" id="pt"></div></div>
  <div class="ldots">${all.map((x,i)=>`<i class="${i<gi?'d':i===gi?'c':''}"></i>`).join('')}</div>
  <div class="anim lesb" data-anim="${s.an}"><div class="p3v"></div></div><div class="lcap" id="lcap"><b>${esc(sw(s.cap||''))}</b><span>${esc(sw(s.sub||''))}</span></div>
  <div class="bar"><i id="pb"></i></div>
- <div class="pl-ctl ctlin" style="${run?'display:none':''}"><button class="btn pri" data-a="pToggle">${run?'❚❚ Pause':'▶ Fortsetzen'}</button><button class="btn" data-a="pBack">◀ Zurück</button><button class="btn" data-a="pSkip">Weiter ▶</button><button class="btn danger" data-a="pEnd">✕ Beenden</button></div>
- <div class="phint">Tippen oder beliebige Taste = Pause</div></div>`}
+ ${pBtns(s)}</div>`}
 // Beschriftung und Kamera während der Lektion
 function lesTick(el,A,F,i,f,k,now){const s=P&&P.steps[P.i],c=(f.cam&&LC[f.cam])||(A.cams?A.cams[Math.floor((el._cyc||0)/(A.cnt?3:1))%A.cams.length]:LC.vorn),L=el._lc||(el._lc=c.slice()),dt=Math.min(.1,Math.max(0,(now-(el._lt||now))/1000)),e=1-Math.exp(-dt/.38);el._lt=now;
  for(let n=0;n<5;n++){const cn=c[n]==null?(A.np?-.52:-.1):c[n];if(L[n]==null)L[n]=cn;let d=cn-L[n];if(n===0)d=((d+540)%360)-180;L[n]+=d*e}CAM.auto=false;if(!CAM.drag&&(CAM.oy||CAM.op)&&el._cs!==c){CAM.oy=CAM.op=0}el._cs=c;CAM.yaw=L[0]+(CAM.oy||0)+Math.sin(now/2600)*3;CAM.pitch=Math.max(0,L[1]+(CAM.op||0));el._lz=L[2];el._lty=L[3];el._ltx=L[4];
@@ -1441,7 +1456,7 @@ function scene3(A,F,f,a,b,J,i,k,now,cyc,el){const mc=el&&el._mct!=null&&A.mc&&MC
  // Aufnahmen sind schon weich: dort nur leicht glätten, nach dem Wechsel zur Übung langsam zurück auf die volle Wirkung
  el._sq=mc?.35:el._sq==null?1:el._sq<.9?2.2:Math.max(1,el._sq-.025);smooth3(el,'me',me,now,el._sq);smooth3(el,'op',op,now);
  const hb=hitHand&&land&&(op||A.bag)?me[hitHand+'H']:null,he=hb&&me[hitHand+'E'],hl=hb?Math.hypot(hb[0]-he[0],hb[1]-he[1],hb[2]-he[2])||1:1;
- const ya=((CAM.yaw%360)+540)%360-180,front=ya<-50&&ya>-130,st={fist:!!A.solo&&!!POSE[f.p].sa&&!/^rw/.test(f.p),palm,lying:/^(pl|pu|cl|br|cr)/.test(f.p),pr:mc?null:J.pr,combo:mc||A.les?null:combo3(A,F,i,land),imp:hb?{spray:!!op&&!A.pads&&!mc&&hitZone==='head',dir:1,p:[hb[0]+(hb[0]-he[0])/hl*17,hb[1]+(hb[1]-he[1])/hl*17,hb[2]+(hb[2]-he[2])/hl*17],amt:land,id:hitId}:null,drag:!!CAM.drag,fig:PROF&&curProf().fig==='f2'?'f2':'m4',bare:!!A.solo,bag:!!A.bag,pads:!!A.pads,bagX:A.bagX,me,op,ghost:showMove&&!front&&!A.flow&&!A.les?ja:null,arrows:[],marks:[],rings:[],tape:A.tape?[O[0],MIR()?-O[1]:O[1]]:null,top:!!A.top,front,now,mir:MIR(),rig:A.rig||null,dummy,hit:(dummy||A.bag)&&land?{zone:hitZone,amt:land,low:1,side:mc?0:(HSIDE[f.p]||0)*(MIR()?-1:1)}:null,les:!!A.les,legend:(A.solo||A.les?[]:[['#e3402f',sw('Führhand (links)')],['#3b8cf0',sw('Schlaghand (rechts)')]]).concat((!A.top||A.opp)&&!A.solo&&!A.bag&&!A.les?[['#8a93a6',A.pads?'Pratzenhalter':'Partner']]:[]),tx:A.les&&el?el._ltx:A.tx,ty:A.les&&el?el._lty:A.ty,zoom:A.les&&el?el._lz:1};
+ const ya=((CAM.yaw%360)+540)%360-180,front=ya<-50&&ya>-130,st={fist:!!A.solo&&!!POSE[f.p].sa&&!/^rw/.test(f.p),palm,lying:/^(pl|pu|cl|br|cr)/.test(f.p),pr:mc?null:J.pr,combo:mc||A.les?null:combo3(A,F,i,land),imp:hb?{spray:!!op&&!A.pads&&!mc&&hitZone==='head',dir:1,p:[hb[0]+(hb[0]-he[0])/hl*17,hb[1]+(hb[1]-he[1])/hl*17,hb[2]+(hb[2]-he[2])/hl*17],amt:land,id:hitId}:null,drag:!!CAM.drag,fig:PROF&&curProf().fig==='f2'?'f2':'m4',bare:!!A.solo,bag:!!A.bag,pads:!!A.pads,bagX:A.bagX,me,op,ghost:showMove&&!front&&!A.flow&&!A.les?ja:null,arrows:[],marks:[],rings:[],tape:A.tape?[O[0],MIR()?-O[1]:O[1]]:null,top:!!A.top,front,now,mir:MIR(),rig:A.rig||null,dummy,hit:(dummy||A.bag)&&land?{zone:hitZone,amt:land,low:1,side:mc?0:(HSIDE[f.p]||0)*(MIR()?-1:1)}:null,les:!!A.les,clean:!!el.closest('#player'),legend:(A.solo||A.les?[]:[['#e3402f',sw('Führhand (links)')],['#3b8cf0',sw('Schlaghand (rechts)')]]).concat((!A.top||A.opp)&&!A.solo&&!A.bag&&!A.les?[['#8a93a6',A.pads?'Pratzenhalter':'Partner']]:[]),tx:A.les&&el?el._ltx:A.tx,ty:A.les&&el?el._lty:A.ty,zoom:A.les&&el?el._lz:1};
  const kq=f.x.kb;if(kq){const B=kq[0]==='B',mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],h=B?mid(me.LH,me.RH):me[kq[0]+'H'],e=B?mid(me.LE,me.RE):me[kq[0]+'E'];
   if(kq[1]==='arm'){const d=[h[0]-e[0],h[1]-e[1],h[2]-e[2]],L=Math.hypot(d[0],d[1],d[2])||1;st.kb={c:[h[0]+d[0]/L*kq[2],h[1]+d[1]/L*kq[2],h[2]+d[2]/L*kq[2]],h}}else st.kb={c:[h[0],h[1]+kq[2],h[2]],h}}
  if(showMove&&!A.les&&!(A.flow&&i===0))['LH','RH','H','LF','RF'].forEach(n=>{const p=ja[n],q=jb[n];if(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])>(n==='H'?14:24))st.arrows.push([p,q])});
@@ -1471,7 +1486,7 @@ function startPlayer(o,res){const steps=o.steps.slice();if(!steps.length){toast(
  else{wake(true);go(0)}}
 function go(i,quiet){if(i>=P.steps.length)return finish(false);if(i<0)i=0;
  const prev=P.steps[P.i],natural=prev&&prev.k==='round'&&P.status[P.i]==='done';
- P.i=i;const s=P.steps[i];P.status[i]=undefined;P.warned=false;P.swapped=false;P.cd=null;P.held=false;if(AN.step!=null){AN.step=null;AN.t0=performance.now()}P.up=0;P.callTxt='';P.nextCall=Date.now()+6000;P.nextCoach=Date.now()+22000+Math.random()*15000;P.remain=s.d*1000;P.last=Date.now();if(P.running)P.endAt=Date.now()+P.remain;
+ P.i=i;const s=P.steps[i];P.status[i]=undefined;P.warned=false;P.swapped=false;P.cd=null;P.held=false;if(AN.step!=null||s.pv){AN.step=null;AN.t0=performance.now()}P.up=0;P.callTxt='';P.nextCall=Date.now()+6000;P.nextCoach=Date.now()+22000+Math.random()*15000;P.remain=s.d*1000;P.last=Date.now();if(P.running)P.endAt=Date.now()+P.remain;
  if(!quiet){let dl=450;if(s.k==='round'){if(!natural)bell(1);dl=natural?2000:1400}else if(s.k!=='rest'||!natural)beep(660);else dl=2000; // Ansage erst, wenn die Glocke ausgeklungen ist
   announce(s,dl)}
  renderPlayer()}
@@ -1495,53 +1510,29 @@ function paint(){const s=P.steps[P.i],t=$('#pt');if(!t)return;
   if(P.running&&P.remain>0&&sec!==P.sec&&(w||P.remain<=3000&&s.k!=='round'&&s.k!=='easy')&&MO()){t.classList.remove('beat','beat3');void t.offsetWidth;t.classList.add(sec<=3?'beat3':'beat')}P.sec=sec}
  else t.textContent=fmtUp(P.up/1000);
  const r=$('#prest');if(r)r.textContent='noch ca. '+fmt(restAfter(P.i)+(s.d?P.remain/1000:0))}
-function renderPlayer(){const s=P.steps[P.i],n=P.steps.length,nx=P.steps[P.i+1];
+const STEPAN={'Boxer-Shuffle':'hw_shuffle','Hampelmann':'hw_jack','Arme und Schultern kreisen':'hw_mob','Hüfte kreisen und Rumpf drehen':'hw_mob','Kniebeuge und Ausfallschritt':'hw_squat','Lockeres Schattenboxen':'sb_free','Auslaufen und Mobilisierung':'hw_mob'};
+const stepAn=s=>s.pv&&ANIM[s.pv]?s.pv:s.ex&&ANIM[s.ex]?s.ex:STEPAN[s.t]||'';
+const stepVid=s=>{if(s.an)return LPIC[P.lesId]||'';const id=s.pv||s.ex||STEPAN[s.t]||'';return id&&EX[id]&&(S.videos[id]||VID[id])?id:''};
+// Genau drei Knöpfe, immer am selben Ort: Stop, Video, Weiter
+const pBtns=src=>{const v=stepVid(src);return `<div class="pl-ctl"><button class="btn danger" data-a="pEnd">■ Stop</button>${v?`<a class="btn" data-a="pVidO" href="${esc(videoUrl(v))}" target="_blank" rel="noopener">▶ Video</a>`:'<span></span>'}<button class="btn pri" data-a="pNext">Weiter ▶</button></div>`};
+function renderPlayer(){const s=P.steps[P.i],nx=P.steps[P.i+1];
  if(s.an){const keep=$('#player .anim[data-anim]');$('#player').innerHTML=lesScreen(s,nx);if(keep){const nw=$('#player .anim[data-anim="'+keep.dataset.anim+'"]');if(nw&&nw.className===keep.className&&P.li===P.i)nw.replaceWith(keep)}P.li=P.i;P.ri=P.i;P.rk=s.k;paint();snap();animStart();return}
- const pre=(s.k==='rest'||s.k==='prep'||s.k==='vid')&&nx&&nx.k!=='rest'?nx:null,src=pre||s;
- const cues=src.cues||(src.ex?EX[src.ex].cues:null);
- const box=!!src.ex&&BOXC.includes(EX[src.ex].c),rx=s.k==='round'&&!!RX[s.ex];
- const fcue=src.k==='round'&&!src.cues?focusCue(pre?P.i+1:P.i):null;
- const grp=P.steps.filter(x=>x.b===src.b&&x.k!=='rest'&&x.k!=='vid'&&!x.prep),gi=grp.indexOf(src);
- const pips=grp.length>1&&grp.length<=15?`<div class="pips">${grp.map((x,j)=>`<i class="${j<gi?'d':j===gi&&!pre?'c':''}"></i>`).join('')}</div>`:'';
- const info=s.call&&!s.th?'':s.k==='round'&&SWAP[s.ex]?`<span id="pswap" style="color:var(--kraft)">${P.swapped?'Rollen getauscht':'Rollenwechsel zur Halbzeit'}</span>`:pre?`<span>Gleich: ${esc(pre.t)}</span>`:P.held&&nx?`<span>Fertig – weiter mit: ${esc(nx.t)}</span>`:esc(s.info||'');
- const top=[P.name,s.b,s.sub].filter(Boolean).join(' · ');
- const prim=s.pv?'<button class="btn pri" data-a="pDone">▶ Übung starten</button>':P.held?'<button class="btn pri" data-a="pDone">▶ Weiter</button>':s.d?`<button class="btn pri" data-a="pToggle">${P.running?'❚❚ Pause':'▶ Fortsetzen'}</button>`
-   :`<button class="btn pri" data-a="pDone">${s.open?'■ Beenden':'✓ Erledigt'}</button>`;
-  const pvU=s.pv?videoUrl(s.pv):'',reps=!s.d&&!s.open&&!!s.info;
- const main=s.pv?`<div class="pl-main" data-a="pMain"><div class="pl-top">${esc(top)}</div>${pips}
-  <div class="row" style="align-items:baseline;flex-wrap:nowrap"><div class="pl-title pvt">${s.k==='rest'?'Pause – gleich: ':'Gleich: '}${esc(EX[s.pv].n)}</div><span class="sp"></span><div class="pl-time pvc" id="pt"></div></div>
-  ${ANIM[s.pv]||hasM3(s.pv)?animBox(s.pv,pvU):`<div class="card" style="margin-top:12px;font-size:20px">${EX[s.pv].desc}<p><a class="btn sm" href="${esc(pvU)}" target="_blank" rel="noopener">▶ Video ansehen</a></p></div>`}
-  <div class="bar"><i id="pb"></i></div></div>`
- :`<div class="pl-main" data-a="pMain"><div class="pl-top">${esc(top)}${P.held?' · FERTIG':P.running?'':' · PAUSIERT'}</div>${pips}
-  <div class="pl-title">${esc(s.t)}</div>${s.call?`<div id="pcall" class="pcall">${P.callTxt?callHTML(P.callTxt):'<div class="cwords">Kombination folgt …</div>'}</div>`:''}${reps?`<div class="pl-reps">${esc(s.info)}</div><div class="pl-info"><span class="mut">Zeit</span><span id="pt"></span></div>`:'<div class="pl-time" id="pt"></div>'}
-  <div class="pl-info ${s.ex==='zwift'?'big':''}">${reps?'':info}${s.k==='rest'?'<button class="btn sm" data-a="pAdd">+30 Sek. Pause</button>':''}${s.ex&&EX[s.ex]&&!pre?'<button class="btn sm" data-a="pVid">▶ Anleitung</button>':''}</div>${rx?`<div class="anim rxb" data-anim="${s.ex}"><div class="p3v"></div></div>`:''}<div class="bar"><i id="pb"></i></div></div>`;
- const keep=$('#player .anim[data-anim]');
- const ent=P.ri!==P.i,pc=P.rk,run=P.running&&!P.held&&!s.pv,ring=!!s.d&&!s.pv,ctlin=!!P.wr&&!run&&!ent;P.ri=P.i;P.rk=s.k;P.wr=run;
- $('#player').innerHTML=`<div data-a="pMain" class="pl k-${s.k} ${s.pv&&ANIM[s.pv]?'pvm':''} ${P.running?'':'paused'} ${P.held?'held':''} ${run?'run':''} ${ring?'ringed':''} ${s.call?'hascall':''} ${rx?'rx':''} ${ent&&MO()?'ent':''}" ${ent&&pc?`style="--pc:${kc(pc)}"`:''}>
- ${main}
- <div class="pl-side">
-  ${fcue?`<div class="eyebrow">${pre?'Gleich: '+esc(pre.t)+' · Fokus':'Fokus dieser Runde'}</div><div class="fcue">${esc(fcue.t)}</div><div class="mut small">Hinweis ${fcue.n} von ${fcue.of} – in der nächsten Runde kommt der nächste</div>`
-   :cues&&cues.length?`<div class="eyebrow">${pre?'Gleich: '+esc(pre.t):box?'Technikfokus':'Hinweise'}</div><ul>${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
-  ${s.call&&!pre?legendHTML():''}
-  ${box&&!pre&&hasM3(s.ex)?m3Box(s.ex,'',1):!pre&&!rx&&ANIM[s.ex]?`<div class="anim mini" data-anim="${s.ex}">${ANIM[s.ex].d3?'<div class="p3v"></div>':'<svg viewBox="14 0 626 384"></svg>'}<div class="acap" hidden></div></div>`:''}
-  ${box&&P.cw?`<div class="wf"><span class="mut small">Wochenfokus</span><br>${WKCUE[P.cw-1]}</div>`:''}
-  ${P.focus&&!cues?`<div class="eyebrow">Wochenschwerpunkt</div><div style="font-size:22px">${esc(P.focus)}</div>`:''}
-  <div class="sp"></div>
-  <div class="pl-next"><span class="mut">Danach:</span> <b>${nx?esc(nx.t)+(nx.d?' · '+fmt(nx.d):''):'Training beendet'}</b></div>
-  <div class="xtra"><div class="row small mut"><span>Schritt ${P.i+1} / ${n}</span><span class="sp"></span><span id="prest"></span></div>
-  <div class="bar" style="height:8px;margin-top:6px"><i style="width:${100*P.i/n}%"></i></div>
-  <div class="mut small" style="margin-top:8px">Grosse Fläche antippen oder beliebige Taste: ${s.d&&!s.pv&&!P.held?(P.running?'Pause':'Fortsetzen'):'Weiter'}</div></div>
- </div>
- <div class="pl-ctl ${ctlin?'ctlin':''}"><button class="btn" data-a="pBack">◀ Zurück</button><button class="btn" data-a="pList">☰ Ablauf</button>${prim}
-  <button class="btn" data-a="pSkip">Überspringen ▶</button><button class="btn danger" data-a="pEnd">✕ Beenden</button></div>
- ${ring?'<svg class="pring" aria-hidden="true"><rect class="rb"/><rect class="rf" id="pr"/></svg>':''}<div class="phint"><b>❚❚ Pause</b>irgendwo tippen</div></div>`;
+ const pre=(s.k==='rest'||s.k==='prep'||s.k==='vid')&&nx&&nx.k!=='rest'?nx:null,src=pre||s,e=src.ex&&EX[src.ex],rx=s.k==='round'&&!!RX[s.ex],reps=!s.d&&!s.open&&!!s.info;
+ const an=stepAn(src),call=s.call&&!pre,cues=(src.cues||(e?e.cues:[])||[]).slice(0,3);
+ const grp=P.steps.filter(x=>x.b===src.b&&x.k!=='rest'&&x.k!=='vid'&&!x.prep),gi=grp.indexOf(src),nr=gi>=0&&grp.length>1?`${src.k==='round'?'Runde':'Übung'} ${gi+1} von ${grp.length}`:src.b||'';
+ const state=!P.running?'Pausiert':P.held?'Fertig':pre?(s.k==='rest'?'Pause · gleich':'Gleich'):'Jetzt';
+ const what=src.info&&!SWAP[src.ex]&&(src.d||pre)?`<b>${esc(src.info)}</b>${src.d&&src.th?'':e?' · '+e.desc:''}`:e?e.desc:'';
+ const keep=$('#player .anim[data-anim]'),ent=P.ri!==P.i,pc=P.rk;P.ri=P.i;P.rk=s.k;
+ $('#player').innerHTML=`<div data-a="pMain" class="pl ein k-${s.k} ${pre?'pre':''} ${P.running?'':'paused'} ${P.held?'held':''} ${ent&&MO()?'ent':''}" ${ent&&pc?`style="--pc:${kc(pc)}"`:''}>
+ ${an?`<div class="anim big ${RX[an]?'rxb':''}" data-anim="${an}">${ANIM[an].d3?'<div class="p3v"></div>':'<svg viewBox="14 0 626 384"></svg>'}<div class="acap" hidden></div></div>`:''}
+ <div class="bar"><i id="pb"></i></div>
+ <div class="ph"><div class="phl"><div class="pl-top">${state}${nr?' · '+esc(nr):''}</div><div class="pl-title">${esc(pre&&e?e.n:src.t)}</div></div><div class="pl-time" id="pt" ${reps?'hidden':''}></div>${reps?`<div class="pl-time rp">${esc(s.info)}</div>`:''}</div>
+ ${call?`<div id="pcall" class="pcall">${P.callTxt?callHTML(P.callTxt):'<div class="cwords">Kombination folgt …</div>'}</div>`:rx?'':`${what?`<p class="pw">${what}</p>`:''}${cues.length?`<ol class="pcs">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`:''}`}
+ ${s.k==='round'&&SWAP[s.ex]?`<div class="psw" id="pswap">${P.swapped?'Rollen getauscht':'Rollenwechsel zur Halbzeit'}</div>`:''}
+ ${pBtns(src)}</div>`;
  if(keep){const nw=$('#player .anim[data-anim="'+keep.dataset.anim+'"]');if(nw&&nw.className===keep.className)nw.replaceWith(keep)} // laufende Ansicht behalten statt neu laden
- ringFit();paint();snap();animStart()}
-// Zeitring rund um den ganzen Bildschirm: aus dem Augenwinkel erkennbar, ohne der Uhr Platz zu nehmen
-function ringFit(){const sv=$('#player .pring');if(!sv)return;const w=sv.clientWidth||innerWidth,h=sv.clientHeight||innerHeight,m=9,r=24;
- sv.querySelectorAll('rect').forEach(x=>{x.setAttribute('x',m);x.setAttribute('y',m);x.setAttribute('width',Math.max(0,w-2*m));x.setAttribute('height',Math.max(0,h-2*m));x.setAttribute('rx',r)});
- $('#pr')._len=2*(w-2*m+h-2*m)-8*r+2*Math.PI*r}
-window.addEventListener('resize',()=>{if(P&&$('#player').classList.contains('show')){ringFit();paint()}});
+ paint();snap();animStart()}
+window.addEventListener('resize',()=>{if(P&&$('#player').classList.contains('show'))paint()});
 function pause(v){if(!P||P.running===!v)return;P.running=!v;if(v){wake(false);hush()}else{P.last=Date.now();P.endAt=Date.now()+P.remain;wake(true)}renderPlayer()}
 function finish(aborted){clearInterval(TI);TI=null;wake(false);localStorage.removeItem(RUN);lockAudio();if(!aborted){bell(3);say('Training beendet.',1,2000)}else hush();
  P.running=false;$('#player').classList.remove('show');$('#player').innerHTML='';
@@ -1587,7 +1578,7 @@ const wCls=w=>w?(String(w).slice(0,2)==='p:'?'c-plan':'c-'+w):'c-rest';
 const planMin=(wid,wk,di,cw)=>mins(total(buildSteps(wid,defOpts(wid,wk,di),cw)));
 // Daten eines Profils lesen, ohne es zu aktivieren (für den Startbildschirm)
 function peek(id){if(id===PROF.active)return S;try{return JSON.parse(localStorage.getItem(profKey(id))||'{}')||{}}catch(e){return {}}}
-const lesCard=()=>{const L=lesNext();if(S.lesHide||!L)return'';const i=LI(L.id),dn=LES.filter(l=>lesDone(l.id)).length;return `<div class="card lesc">${pic(LPIC[L.id])}<div><div class="eyebrow">Boxschule · Lektion ${i+1} von ${LES.length}</div><h2 style="margin:4px 0">${esc(L.n)}</h2><div class="mut" style="font-size:18px">${esc(L.z)}</div><div class="lbar">${LES.map((l,n)=>`<i class="${lesDone(l.id)?'d':n===i?'c':''}"></i>`).join('')}</div><div class="row" style="gap:8px"><button class="btn sm ghost" data-a="nav" data-v="school">Alle Lektionen</button><button class="btn sm ghost" data-a="lesHide">Ausblenden</button></div></div><button class="btn pri big" data-a="les" data-id="${L.id}">▶ Lektion starten<small>ca. ${lesMin(L.id)} Min.</small></button></div>`};
+const lesCard=()=>{const L=lesNext();if(S.lesHide||!L)return'';const i=LI(L.id),dn=LES.filter(l=>lesDone(l.id)).length;return `<div class="card lesc">${pic(LPIC[L.id])}<div><div class="eyebrow">Boxschule · Lektion ${i+1} von ${LES.length}</div><h2 style="margin:4px 0">${esc(L.n)}</h2><div class="mut" style="font-size:18px">${esc(L.z)}</div><div class="lbar">${LES.map((l,n)=>`<i class="${lesDone(l.id)?'d':n===i?'c':''}"></i>`).join('')}</div><div class="row" style="gap:8px"><button class="btn sm ghost" data-a="lesHide">Ausblenden</button></div></div><button class="btn pri big" data-a="les" data-id="${L.id}">▶ Lektion starten<small>ca. ${lesMin(L.id)} Min.</small></button></div>`};
 const HASPIC=id=>!!(ANIM[id]&&ANIM[id].d3&&EX[id]&&!EX[id].own);
 const pic=(id,c)=>HASPIC(id)?`<img class="pic ${c||''}" src="bilder/${id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="pic noimg ${c||''}">${{treadmill:'🏃',rope:'🪢',mobility:'🧘',cooldown:'🧘',zwift:'🚴'}[id]||'🥊'}</span>`;
 const LPIC={stand:'fw_basic',schritt:'fw_inout',jab:'jab',cross:'jab_cross',eins2:'pad_12',block:'d_block',zurueck:'d_stepback',koerper:'jab_body_head',haken:'jab_cross_hook',eins23:'free_combos',slip:'d_slip',roll:'d_roll',auf:'uppercuts',konter:'slip_counter',reakt:'rx1'};
@@ -1641,11 +1632,7 @@ home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),tl=sc
  const les1=!!lesCard()&&(!wid||S.sessions.length<1);
  return `${intro}${les1?lesCard():''}${bk?`<div class="warn row"><span>💾 ${real.length} Einheiten sind nur auf diesem Gerät gespeichert${S.lastExport?' – letzte Sicherung '+dmy(parseD(S.lastExport)):''}.</span><span class="sp"></span><button class="btn sm" data-a="export">Jetzt sichern</button></div>`:''}${run?`<div class="warn row"><span>⏸ Unterbrochenes Training: <b>${esc(run.o.name)}</b> · Schritt ${run.i+1} von ${run.o.steps.length}</span><span class="sp"></span><button class="btn sm" data-a="runDrop">Verwerfen</button><button class="btn sm pri" data-a="runGo">Fortsetzen</button></div>`:''}${hero}
  ${les1?'':lesCard()}${tl.filter(x=>x!==wid).length?`<div class="row" style="margin-top:14px;gap:8px"><span class="mut">Heute auch geplant:</span>${tl.filter(x=>x!==wid).map(x=>`<button class="btn sm" data-a="${WI(x).partner?'spar':'go'}" data-w="${esc(x)}">▶ ${esc(WI(x).n)}</button>`).join('')}</div>`:''}
- <h2>Lust auf etwas anderes?</h2><div class="quick">${[['bag','Sack','bag_12'],['sb','Ohne Geräte','jab_cross'],['pad','Zu zweit','pad_12'],['hw','Homeworkout','hw_jack']].map(x=>`<button data-a="trQ" data-v="${x[0]}">${pic(x[2])}<b>${x[1]}</b></button>`).join('')}</div>
- ${fl.some(x=>x==='tech'||x==='def'||x==='kraft')?`<div class="grid g2" style="margin-top:14px"><div class="card"><div class="eyebrow">Zykluswoche ${cw} / 4</div><h3 style="margin-top:6px">${FOCUS[cw-1][0]}</h3><div class="mut">Lernziel: ${FOCUS[cw-1][1]}</div></div>
-  ${fl.includes('kraft')?`<div class="card"><div class="eyebrow">Zwift diese Woche</div><h3 style="margin-top:6px">${ZWIFT[cw-1].n}</h3><div class="mut">${ZWIFT[cw-1].min} Min. · RPE ${ZWIFT[cw-1].rpe}${S.ftp?' · FTP '+S.ftp+' W':''}</div></div>`:''}</div>`:''}
- ${lastSp?`<div class="card c-spar" style="margin-top:14px;border-left:6px solid var(--spar)"><div class="eyebrow">Aus dem letzten Sparring · ${dmy(parseD(lastSp.day))}</div><div style="margin-top:6px;white-space:pre-wrap">${esc(lastSp.notes)}</div><div class="mut small" style="margin-top:6px">Nimm dir das diese Woche im Shadowboxing bewusst vor.</div></div>`:''}
- <h2>Diese Woche · ${nd} / ${planned.length} Einheiten</h2><div class="week">${weekCards(wk,false)}</div>`},
+ <h2>Etwas anderes trainieren</h2><div class="quick">${[['bag','Sack','bag_12'],['sb','Ohne Geräte','jab_cross'],['pad','Zu zweit','pad_12'],['hw','Homeworkout','hw_jack']].map(x=>`<button data-a="trQ" data-v="${x[0]}">${pic(x[2])}<b>${x[1]}</b></button>`).join('')}</div>`},
 
 plan(){const now=new Date(),wk=iso(monday(now)),s=sched(wk),cw=cycleWeek(now),warn=[];
  for(let i=0;i<6;i++)if(s[i]&&s[i+1]&&WI(s[i]).hard&&WI(s[i+1]).hard)warn.push(`${DAYS[i]} und ${DAYS[i+1]}: zwei intensive Einheiten direkt hintereinander.`);
@@ -1672,13 +1659,13 @@ detail(){const d=V.d,w=WI(d.wid),steps=buildSteps(d.wid,d.o,d.cw),tot=total(step
   <label class="f">Kettlebell-Zirkel (8 kg)</label><div class="row">${seg('kb',3,'3 Runden')}${seg('kb',2,'Reduziert: 2')}${seg('kb',0,'Auslassen')}</div>
   <p class="mut small">Bei intensiven Zwift-Intervallen kann der Kettlebell-Teil reduziert oder ausgelassen werden. Swing nur bei sauberer Hüftstreckung – Alternative: Kettlebell Deadlift.</p>`;
  if(d.wid==='tech'&&S.equip['Klebeband (Bodenmarkierung)'])opt+=`<div class="warn" style="margin:0 0 6px">Vorbereitung Beinarbeit: Klebe ein Kreuz aus zwei Streifen Klebeband (je ca. 1,5 m) auf den Boden. Alle vier Beinarbeits-Drills nutzen dieses eine Kreuz.</div>`;
- opt+=`<label class="f">Anleitung vor jeder neuen Technikübung (ohne Drücken 20 Sek., sonst wartet die Uhr auf «Übung starten»)</label><div class="row"><button class="btn sm ${S.vidPre?'on':''}" data-a="vidSet" data-v="1">An</button><button class="btn sm ${S.vidPre?'':'on'}" data-a="vidSet" data-v="0">Aus</button></div>`;
+ opt+=`<label class="f">Zusätzliche Anleitung, wenn vor einer neuen Übung keine Pause ist (ohne Drücken 20 Sek., sonst wartet die Uhr). In den Pausen läuft sie immer.</label><div class="row"><button class="btn sm ${S.vidPre?'on':''}" data-a="vidSet" data-v="1">An</button><button class="btn sm ${S.vidPre?'':'on'}" data-a="vidSet" data-v="0">Aus</button></div>`;
  const inW=S.schedule.map(a=>a.includes(d.wid));
  return `<button class="btn sm ghost" data-a="nav" data-v="${V.from||'home'}">◀ ${PARN[V.from]||'Heute'}</button>
  <div class="card hero ${wCls(d.wid)}" style="margin-top:12px"><div><div class="eyebrow">Zykluswoche ${d.cw} · ${FOCUS[d.cw-1][0]}</div><h1>${w.n}</h1>
  <div class="mut" style="font-size:20px">${mins(tot)} Minuten tatsächliche Dauer · Intensität ${w.int} · ${steps.filter(s=>s.k!=='rest').length} Schritte</div></div>
  <button class="btn pri big" data-a="start">▶ Training starten</button></div>
- <div class="card" style="margin-top:14px"><div class="eyebrow">Jede Woche einplanen</div><div class="row days7">${DAYS.map((x,i)=>`<button class="btn sm ${inW[i]?'on':''}" data-a="dayTog" data-i="${i}" data-v="${esc(d.wid)}">${x.slice(0,2)}</button>`).join('')}</div></div>
+ <details class="card" style="margin-top:14px" ${V.dayO?'open':''}><summary data-a="dayO">Jede Woche einplanen</summary><div class="row days7">${DAYS.map((x,i)=>`<button class="btn sm ${inW[i]?'on':''}" data-a="dayTog" data-i="${i}" data-v="${esc(d.wid)}">${x.slice(0,2)}</button>`).join('')}</div></details>
  ${opt?`<details class="card" style="margin-top:14px" ${['def','kraft'].includes(d.wid)||V.optO?'open':''}><summary data-a="optO">Anpassen</summary><div style="margin-top:12px">${opt}</div></details>`:''}
  <div class="steps">${h||'<p class="mut">Keine Schritte ausgewählt.</p>'}</div>`},
 
@@ -1768,7 +1755,7 @@ set(){const cw=cycleWeek(new Date());
   <label class="chk"><input type="checkbox" data-c="tog" data-k="hands" ${S.hands?'checked':''}> <span><b>Training ohne Drücken</b> – die Einheit läuft von selbst durch. Grosse Fläche antippen oder beliebige Taste: Pause bzw. Weiter</span></label>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="speak" ${S.speak?'checked':''}> Sprachansagen zusätzlich zu Glocke und Klopfen (Übung, Pause, letzte 10 Sekunden, Kombinationen)</label>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="coach" ${S.coach?'checked':''}> Technikhinweise in Pause und Runde ansagen (nur mit Sprachansagen)</label>
-  <label class="chk"><input type="checkbox" data-c="tog" data-k="vidPre" ${S.vidPre?'checked':''}> Anleitung vor jeder neuen Technikübung zeigen (ohne Drücken 20 Sek., sonst wartet die Uhr)</label>
+  <label class="chk"><input type="checkbox" data-c="tog" data-k="vidPre" ${S.vidPre?'checked':''}> Zusätzliche Anleitung, wenn vor einer neuen Übung keine Pause ist (ohne Drücken 20 Sek., sonst wartet die Uhr). In den Pausen läuft sie immer.</label>
   <p class="mut small" style="margin:10px 0 0">Nur wenn «Training ohne Drücken» aus ist:</p>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="autoNext" ${S.autoNext?'checked':''}> Uhr startet zwischen den Übungen automatisch (aus = wartet jeweils auf «Weiter»)</label>
   <label class="chk"><input type="checkbox" data-c="tog" data-k="warmHold" ${S.warmHold?'checked':''}> Im Warm-up nach jeder Übung anhalten, bis ich «Weiter» tippe</label>
@@ -1797,19 +1784,18 @@ function weekRows(wk){const all=schedAll(wk),tk=iso(new Date()),cw=cycleWeek(par
 
 const exWork=id=>EX[id]&&EX[id].c==='Homeworkout'?40:EX[id]&&EX[id].c==='Sparring'?120:90;
 function exModal(id){const e=EX[id],u=videoUrl(id),y=ytId(u);
- modal(`<div class="row"><div><div class="eyebrow">${e.c} · ${e.lv} · ${e.dur} · ${e.days}</div><h1>${e.n}</h1></div><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div>
+ modal(`<div class="row"><div><div class="eyebrow">${e.c} · ${e.lv}</div><h1>${e.n}</h1></div><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div>
  ${ANIM[id]?animBox(id):''}
- ${secOf(id)&&!$('#player').classList.contains('show')?`<div class="exgo"><button class="btn pri big" data-a="exGo" data-id="${id}" data-n="2">▶ Jetzt üben<small>2 Runden à ${fmt(exWork(id))}</small></button><button class="btn big" data-a="exGo" data-id="${id}" data-n="4">4 Runden</button><button class="btn big" data-a="exPlan" data-id="${id}">+ In meinen Plan</button></div>`:''}
- <p style="font-size:19px">${e.desc}</p>
- <div class="grid g2"><div><div class="eyebrow" style="color:var(--rest)">Technikhinweise</div><ul class="cl">${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul></div>
- ${e.err.length?`<div><div class="eyebrow" style="color:var(--tech)">Häufige Fehler</div><ul class="cl">${e.err.map(c=>`<li>${c}</li>`).join('')}</ul></div>`:''}</div>
- ${BOXC.includes(e.c)?`<details style="margin-top:14px"><summary>Was bedeuten die Zahlen 1 bis 6?</summary>${legendHTML()}</details>`:''}
- <h3 style="margin-top:16px">Video</h3>
- <p class="mut small">${S.videos[id]?'Eigenes Video':VID[id]?esc(VID[id][1])+(vLen(id)?' · '+vLen(id)+' Min.':'')+' · englisch':''}</p>
- <p class="row"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">▶ Video ansehen</a><a class="btn ghost" href="${esc(searchUrl(id))}" target="_blank" rel="noopener">Weitere Videos suchen</a> ${navigator.onLine?'':'<span class="mut small">Offline – Videos brauchen Internet.</span>'}</p>
- ${e.c==='Sparring'?`<h3 style="margin-top:16px">Vor dem Sparring</h3><ul class="cl"><li>Zahnschutz, Kopfschutz und Tiefschutz tragen, Handschuhe mit mindestens 10 Unzen</li><li>Ein Thema abmachen: Sparring ist Lernen, kein Wettkampf</li><li>Wenn möglich mit einer erfahrenen Person, die zuschaut</li></ul>`:''}${e.c==='Pratzen'?`<h3 style="margin-top:16px">Für den Halter</h3><ul class="cl"><li>Selbst in der Boxstellung stehen und sich wie ein Boxer bewegen</li><li>${sw('Gerade Schläge zum Kopf: beide auf die rechte Pratze, auf Höhe der Nase des Schlagenden')}</li><li>${sw('Haken der Führhand: linke Pratze, Schlagfläche zur Seite gedreht')}</li><li>${sw('Cross zum Körper: linke Pratze knapp über dem Bauchnabel, Ellbogen auf Schulterhöhe')}</li><li>Aufwärtshaken: Schlagfläche flach nach unten</li><li>Pratze ruhig halten, dem Schlag nicht entgegengehen – leichter Gegendruck erst beim Treffer</li></ul>
+ <p class="pw">${e.desc}</p><ol class="pcs">${e.cues.slice(0,4).map(c=>`<li>${c}</li>`).join('')}</ol>
+ <div class="exgo"><a class="btn big" href="${esc(u)}" target="_blank" rel="noopener">▶ Video</a>${secOf(id)?`<button class="btn pri big" data-a="exGo" data-id="${id}" data-n="2">Üben ▶</button>`:''}</div>
+ ${e.c==='Sparring'?`<h3 style="margin-top:16px">Vor dem Sparring</h3><ul class="cl"><li>Zahnschutz, Kopfschutz und Tiefschutz tragen, Handschuhe mit mindestens 10 Unzen</li><li>Ein Thema abmachen: Sparring ist Lernen, kein Wettkampf</li><li>Wenn möglich mit einer erfahrenen Person, die zuschaut</li></ul>`:''}
+ <details style="margin-top:14px"><summary>Mehr zu dieser Übung</summary>
+ ${e.err.length?`<h3 style="margin-top:12px">Häufige Fehler</h3><ul class="cl">${e.err.map(c=>`<li>${c}</li>`).join('')}</ul>`:''}
+ ${BOXC.includes(e.c)?`<h3 style="margin-top:16px">Zahlen 1 bis 6</h3>${legendHTML()}`:''}
+ ${e.c==='Pratzen'?`<h3 style="margin-top:16px">Für den Halter</h3><ul class="cl"><li>Selbst in der Boxstellung stehen und sich wie ein Boxer bewegen</li><li>${sw('Gerade Schläge zum Kopf: beide auf die rechte Pratze, auf Höhe der Nase des Schlagenden')}</li><li>${sw('Haken der Führhand: linke Pratze, Schlagfläche zur Seite gedreht')}</li><li>${sw('Cross zum Körper: linke Pratze knapp über dem Bauchnabel, Ellbogen auf Schulterhöhe')}</li><li>Aufwärtshaken: Schlagfläche flach nach unten</li><li>Pratze ruhig halten, dem Schlag nicht entgegengehen – leichter Gegendruck erst beim Treffer</li></ul>
  <p class="row"><a class="btn" href="https://www.youtube.com/watch?v=${HVID[0]}" target="_blank" rel="noopener">▶ So hält man Pratzen</a><span class="mut small">${HVID[1]} · englisch</span></p>`:''}
- <details style="margin-top:14px"><summary>Eigenes Video hinterlegen</summary><label class="f">Video-URL (leer = Standardvideo)</label>
+ ${secOf(id)?`<p style="margin-top:16px"><button class="btn" data-a="exPlan" data-id="${id}">+ In meinen Plan</button></p>`:''}
+ <label class="f">Eigenes Video hinterlegen (leer = Standardvideo)</label>
  <div class="row"><input type="url" id="v_url" placeholder="https://…" value="${esc(S.videos[id]||'')}" style="flex:1;width:auto"><button class="btn" data-a="vSave" data-id="${id}">Speichern</button></div></details>
  ${e.own?`<p style="margin-top:18px"><button class="btn sm ghost danger" data-a="exDel" data-id="${id}">Eigene Übung löschen</button></p>`:''}`)}
 function sparModal(){const cw=cycleWeek(new Date());F={rpe:null};
@@ -1830,7 +1816,7 @@ const A={
  nav(d){closeModal();V.view=d.v;V.sel=null;render();$('#main').scrollTop=0},
  open(d){closeModal();const now=new Date(),wk=d.wk||iso(monday(now)),di=+d.di;V.d={wid:d.w,o:defOpts(d.w,wk,di),cw:cycleWeek(parseD(wk))};V.from=V.view==='detail'?V.from:['train','plan'].includes(V.view)?V.view:'home';V.view='detail';render();$('#main').scrollTop=0},
  opt(d){let v=d.v;if(d.k==='light')v=v==='true';if(d.k==='kb')v=+v;V.d.o[d.k]=v;render()},
- start(){const d=V.d,raw=buildSteps(d.wid,d.o,d.cw),steps=S.vidPre?addPreviews(raw,S.hands):raw;startPlayer({wid:d.wid,name:WI(d.wid).n+(d.o.light?' (leicht)':''),steps,planned:mins(total(steps)),focus:planOf(d.wid)?'':FOCUS[d.cw-1][0],cw:d.cw})},
+ start(){const d=V.d,raw=buildSteps(d.wid,d.o,d.cw),steps=addPreviews(raw,S.hands,S.vidPre);startPlayer({wid:d.wid,name:WI(d.wid).n+(d.o.light?' (leicht)':''),steps,planned:mins(total(steps)),focus:planOf(d.wid)?'':FOCUS[d.cw-1][0],cw:d.cw})},
  wk(d){V.wkOff=+d.v?V.wkOff+ +d.v:0;V.sel=null;render()},
  move(d){const i=+d.di,wk=d.wk,s=sched(wk).slice();
   if(V.sel==null){if(!s[i])return;V.sel=i}else{if(V.sel!==i){const t=s[i];s[i]=s[V.sel];s[V.sel]=t;S.overrides[wk]=s;save();toast('Einheit verschoben – nur diese Woche')}V.sel=null}render()},
@@ -1839,11 +1825,11 @@ const A={
  libLv(d){V.lv=d.v;render()},
  trF(d){V[d.k]=d.k==='tm'?+d.v:d.v;render()},
  trQ(d){V.tt=d.v;V.tm=0;V.view='train';render();$('#main').scrollTop=0},
- optO(){V.optO=!V.optO},
+ optO(){V.optO=!V.optO},dayO(){V.dayO=!V.dayO},
  dayTog(d){const a=S.schedule[+d.i],k=a.indexOf(d.v);if(k<0&&a.length>=3){toast('Maximal 3 Einheiten pro Tag');return}if(k<0)a.push(d.v);else a.splice(k,1);save();render();toast(DAYS[+d.i]+(k<0?': eingeplant':': entfernt'))},
- exGo(d){const n=+d.n,w=exWork(d.id),raw=planSteps({blocks:[{work:w,rest:w<60?20:45,loops:n,items:[d.id]}],warm:false,cool:false});closeModal();startPlayer({wid:'free',name:EX[d.id].n,steps:raw,planned:mins(total(raw)),focus:'',cw:cycleWeek(new Date())})},
+ exGo(d){const n=+d.n,w=exWork(d.id),raw=addPreviews(planSteps({blocks:[{work:w,rest:w<60?20:45,loops:n,items:[d.id]}],warm:false,cool:false}),S.hands,false);closeModal();startPlayer({wid:'free',name:EX[d.id].n,steps:raw,planned:mins(total(raw)),focus:'',cw:cycleWeek(new Date())})},
  exPlan(d){const b=S.build.blocks[S.build.cur];if(b.items.length>=20){toast('Maximal 20 Übungen pro Block');return}b.items.push(d.id);save();toast(`«${EX[d.id].n}» ist im Plan · ${b.items.length} ${b.items.length===1?'Runde':'Runden'}`);if(V.view==='build')render()},
- hilfe(){modal(`<div class="row"><h1>So funktioniert die App</h1><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div><ul class="cl" style="font-size:19px"><li><b>Glocke:</b> 1× = Runde beginnt, 3× = Runde vorbei, Klacken = noch 10 Sekunden</li><li><b>Pause:</b> irgendwo auf den Bildschirm tippen, nochmals tippen geht weiter</li><li><b>Ohne Drücken:</b> Nach dem Start läuft alles von selbst durch, der Bildschirm bleibt an</li><li><b>Neue Technik:</b> Vor der ersten Runde zeigt eine Animation 20 Sekunden lang, worauf es ankommt</li><li><b>Ansicht drehen:</b> mit dem Finger über die Figuren wischen</li><li><b>Beinarbeit:</b> Klebe ein Kreuz aus zwei Klebebandstreifen (je ca. 1,5 m) auf den Boden</li></ul>`)},
+ hilfe(){modal(`<div class="row"><h1>So funktioniert die App</h1><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div><ul class="cl" style="font-size:19px"><li><b>Glocke:</b> 1× = Runde beginnt, 3× = Runde vorbei, Klacken = noch 10 Sekunden</li><li><b>Pause:</b> irgendwo auf den Bildschirm tippen, nochmals tippen geht weiter</li><li><b>Weiter:</b> springt zur nächsten Übung</li><li><b>Stop:</b> hält an, danach kannst du zurückgehen oder beenden</li><li><b>Video:</b> öffnet das Lehrvideo, die Uhr wartet</li><li><b>Ohne Drücken:</b> Nach dem Start läuft alles von selbst durch, der Bildschirm bleibt an</li><li><b>Neue Technik:</b> In jeder Pause zeigt eine Animation die nächste Übung</li><li><b>Ansicht drehen:</b> mit dem Finger über die Figuren wischen</li><li><b>Beinarbeit:</b> Klebe ein Kreuz aus zwei Klebebandstreifen (je ca. 1,5 m) auf den Boden</li></ul>`)},
  ex(d){exModal(d.id)},close(){closeModal()},
  vSave(d){const u=$('#v_url').value.trim();if(u&&!/^https?:\/\//i.test(u)){toast('Bitte eine gültige URL (https://…)');return}if(u)S.videos[d.id]=u;else delete S.videos[d.id];save();exModal(d.id);if(V.view==='lib')render();toast(u?'Video gespeichert':'Standard wiederhergestellt')},
  clk(d){const c=S.clock,x=+d.d;if(d.k==='rounds')c.rounds=Math.min(30,Math.max(1,c.rounds+x));
@@ -1874,7 +1860,7 @@ const A={
  bDel(){const b=S.build;S.plans=S.plans.filter(x=>x.id!==b.id);S.schedule=S.schedule.map(a=>a.filter(x=>x!=='p:'+b.id));b.id='';save();render();toast('Plan gelöscht – der Entwurf bleibt stehen')},
  bDay(d){const i=+d.i,k='p:'+S.build.id,old=S.schedule[i],was=old&&old!==k&&WI(old)?WI(old).n:'';S.schedule[i]=old===k?null:k;save();render();toast(old===k?DAYS[i]+': wieder frei':was?`${DAYS[i]}: ersetzt «${was}»`:DAYS[i]+': eingeplant')},
  bEdit(d){const p=planOf(d.w);V.view='build';if(p)A.bLoad({id:p.id});else render();$('#main').scrollTop=0},
- bStart(){const b=S.build,raw=planSteps(b);if(!raw.length){toast('Noch keine Übung gewählt');return}const steps=S.vidPre?addPreviews(raw,S.hands):raw;
+ bStart(){const b=S.build,raw=planSteps(b);if(!raw.length){toast('Noch keine Übung gewählt');return}const steps=addPreviews(raw,S.hands,S.vidPre);
   startPlayer({wid:S.plans.some(p=>p.id===b.id)?'p:'+b.id:'free',name:planName(b),steps,planned:mins(total(steps)),focus:'',cw:cycleWeek(new Date())})},
  bShare(){const p=S.plans.find(x=>x.id===S.build.id);if(!p)return;const others=PROF.list.filter(x=>x.id!==PROF.active);
   modal(`<div class="row"><div><div class="eyebrow">Plan teilen</div><h1>${esc(p.name)}</h1></div><span class="sp"></span><button class="btn sm" data-a="close">Schliessen</button></div>
@@ -1955,8 +1941,10 @@ const A={
  pBack(){go(P.i-1)},
  pList(){modal(`<div class="row"><h1 class="sp">Ablauf</h1><button class="btn sm" data-a="close">Schliessen</button></div><p class="mut small">Schritt antippen, um dorthin zu springen.</p><div class="steps">${P.steps.map((s,i)=>s.prep?'':`<div class="s ${s.k==='rest'?'rest':''} ${i===P.i?'cur':P.status[i]==='done'?'done':P.status[i]==='skipped'?'skip':''}" data-a="pJump" data-i="${i}"><span>${P.status[i]==='done'?'✓ ':''}${s.sub&&s.k!=='rest'?`<span class="mut small">${esc((s.b?s.b+' · ':'')+s.sub)} · </span>`:''}<b>${esc(s.t)}</b></span><span class="mut">${s.d?fmt(s.d):''}</span></div>`).join('')}</div>`)},
  pJump(d){closeModal();go(+d.i)},
- pEnd(){pause(true);modal(`<h1>Training beenden?</h1><p class="mut">Du kannst die bisherige Einheit speichern oder weitertrainieren.</p>
-  <div class="row" style="margin-top:18px"><button class="btn big" data-a="pResume">Weiter trainieren</button><span class="sp"></span><button class="btn pri big" data-a="pFinish">Beenden und speichern</button></div>`)},
+ pNext(){const s=P.steps[P.i];if(!P.running&&!P.held){pause(false);return}if(P.held||s.k!=='round')return A.pDone();A.pSkip()}, // angehalten: weiterlaufen, sonst zum nächsten Schritt
+ pVidO(){pause(true)}, // der Link öffnet das Video, die Uhr wartet
+ pPrev(){let j=P.i-1;while(j>0&&(P.steps[j].k==='rest'||P.steps[j].k==='vid'))j--;closeModal();P.running=true;P.last=Date.now();wake(true);go(Math.max(0,j))},
+ pEnd(){pause(true);modal(`<h1>Angehalten</h1><div class="stopm"><button class="btn pri big" data-a="pResume">Weiter ▶</button>${P.i>0?'<button class="btn big" data-a="pPrev">◀ Eine Übung zurück</button>':''}<button class="btn big danger" data-a="pFinish">Training beenden</button></div>`)},
  pResume(){closeModal();pause(false)},pFinish(){closeModal();finish(true)},
  rpe(d,el){F.rpe=+d.v;document.querySelectorAll('#modalBody [data-a=rpe]').forEach(b=>b.classList.toggle('on',b===el))},
  les(d){const L=LES[LI(d.id)];if(!L)return;closeModal();const steps=lesSteps(d.id);startPlayer({wid:'les',lesId:d.id,name:'Boxschule',planned:lesMin(d.id),focus:L.n,cw:null,steps})},
@@ -2004,7 +1992,7 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset.c;
  save();if(c==='sch2'||c==='eq'||c==='num')render()});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.m3s===undefined)return;const box=t.closest('.m3'),v=box._v;v.playing=false;v.seek(t.value/1000);const b=box.querySelector('[data-a=m3Play]');if(b)b.textContent='▶ Abspielen'});
 // Im Trainingsmodus löst jede Taste die Hauptaktion aus (Pause/Fortsetzen bzw. Weiter); Pfeiltasten springen vor und zurück
-function pPrim(){const s=P.steps[P.i];s.d&&!s.pv&&!P.held?A.pToggle():A.pDone()}
+function pPrim(){const s=P.steps[P.i];s.d&&!P.held?A.pToggle():A.pDone()}
 document.addEventListener('keydown',e=>{if(!P||!$('#player').classList.contains('show')||$('#modal').classList.contains('show'))return;
  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||['Shift','Control','Alt','Meta','CapsLock','Tab','Escape'].includes(e.key)||/^F\d+$/.test(e.key))return;
  if(e.code==='ArrowRight')A.pSkip();else if(e.code==='ArrowLeft')A.pBack();else{e.preventDefault();pPrim()}});
