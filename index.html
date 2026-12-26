@@ -390,6 +390,8 @@ nav button:not(.on) b{filter:grayscale(1) brightness(1.7)}nav .nme b{filter:none
 .exgo{grid-template-columns:1fr 1.7fr!important}.exgo .btn{text-decoration:none}.exgo .pri{grid-column:auto!important}.actl summary{justify-content:center;font-size:15px;color:var(--mut);font-weight:550}
 @media (min-width:900px){.pl.ein .pcs{grid-template-columns:repeat(3,1fr);gap:20px}.pl.ein .pcs li{font-size:18px}.pl.ein .pw{font-size:21px}.pl.ein .pl-ctl .btn{min-height:68px}}
 @media (max-width:640px){.pl.ein{padding-left:14px;padding-right:14px;gap:9px}.pl.ein .anim.big,.pl.ein .big .p3v{min-height:200px}.pl.ein .pl-ctl .btn,.pl.les .pl-ctl .btn{min-height:62px;font-size:18px}.pl.ein .pl-ctl .btn.pri,.pl.les .pl-ctl .btn.pri{font-size:20px}}
+/* Handy hochkant: lange Titel laufen nicht in die Uhr */
+@media (max-width:520px){.pl.ein .phl{min-width:0;flex:1}.pl.ein .pl-title{font-size:clamp(19px,5.6vw,24px)!important;line-height:1.15;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.pl.ein .pl-top{font-size:12px;letter-spacing:.5px}.pl.ein .pl-time{font-size:clamp(46px,14vw,60px)!important;flex:none}}
 </style>
 </head>
 <body>
@@ -1055,7 +1057,7 @@ Object.assign(ANIM,{
 const NAHB=26; // so viel näher als bei gestreckten Armen vor der Deckung steht der Partner: gerade Schläge treffen das Kinn, nicht die Handschuhe
 const NAH={jabBody:{c:19,ziel:1},crossBody:{c:19,ziel:1},xB:{c:7,own:7,ziel:1},hook:{c:85,x:{sa:68,ha:58,LH:[251,144],LE:[246,122],tl:[46,-26],eo:[-52,0]}},hookR:{c:78,x:{sa:-46,ha:-28,RH:[258,145],RE:[248,124],tr:[44,28],eo:[0,50]}},
  hookB:{c:62,x:{sa:72,ha:56,LH:[274,200],LE:[246,200],tl:[46,-29],eo:[-28,0]}},upper:{c:71,x:{LH:[258,155],LE:[246,192],tl:[48,0]}},upperR:{c:72,x:{RH:[257,152],RE:[245,190],tr:[48,0]}},hK:{c:56,own:26,x:{sa:70,LH:[285,144],LE:[270,126],tl:[54,-25],eo:[-52,0]}}};
-Object.values(ANIM).forEach(A=>{if(A.solo||A.top)return;const F=A.f=A.f.map(f=>Object.assign({},f,{x:Object.assign({},f.x)})),nah=p=>NAH[p]&&!(NAH[p].ziel&&(A.bag||A.pads))?NAH[p]:null;
+function distPrep(A){if(A.solo||A.top)return A;const F=A.f=A.f.map(f=>Object.assign({},f,{x:Object.assign({},f.x)})),nah=p=>NAH[p]&&!(NAH[p].ziel&&(A.bag||A.pads))?NAH[p]:null;
  if(A.bag)for(let n=1;n<F.length;n++)if(nah(F[n-1].p)&&STRIKE[F[n].p]&&!nah(F[n].p))F.splice(n,0,{p:'guard',move:280,hold:0,cap:F[n].cap,hi:[],x:Object.assign({},F[n].x)}),n++; // aus der Nahdistanz zuerst wieder auf Schlagdistanz
  if(A.bag&&!A.near)for(let n=1;n<F.length;n++)if(nah(F[n].p)&&STRIKE[F[n-1].p]&&!nah(F[n-1].p))F.splice(n,0,{p:'guard',move:330,hold:0,cap:'Kurzer Schritt nach vorne in die Nahdistanz',hi:[],x:{ox:Math.max(0,...F.filter(f=>STRIKE[f.p]).map(f=>f.x.ox||0))+46}}),n++;
  const L=F.length,str=f=>STRIKE[f.p]&&!nah(f.p),mx=Math.max(0,...F.filter(str).map(f=>f.x.ox||0));A.bagX=359+(A.near?0:mx);
@@ -1064,8 +1066,30 @@ Object.values(ANIM).forEach(A=>{if(A.solo||A.top)return;const F=A.f=A.f.map(f=>O
   else{if(A.bag&&!A.near&&ox>=0&&ox<mx&&ox<40)ox=mx;f.x.ox=ox;f.x.os=f.x.po!=null?f.x.po:f.x.inx>=.8?ox-(A.pads?4:NAHB):null}});
  F.forEach((f,n)=>{const q=F[(n+1)%L];if(f.p==='upLd'||f.p==='urLd'||f.p==='ld'){if(nah(q.p)&&!A.flow){f.x.ox=Math.round((f.x.ox+q.x.ox)/2)}}});
  F.forEach((f,n)=>{const q=F[(n+1)%L],z=x=>STRIKE[x.p]&&!x.x.rot?x.x.oy||0:null;f.x.oz=f.x.or?f.x.oy||0:z(f)!=null?z(f):z(q)!=null?z(q):0;if(!A.pads){f.x.rk=nah(f.p)?.3:STRIKE[f.p]||f.x.ox>=0?1:0;f.x.zf=A.bag?1:0}});
- for(let r=0;r<2;r++)for(let n=L-1;n>=0;n--){const f=F[n],q=F[(n+1)%L];if(f.x.os==null)f.x.os=STRIKE[q.p]&&!nah(q.p)&&q.x.os!=null&&!f.x.inx?q.x.os:Math.max(0,f.x.ox)}});
+ for(let r=0;r<2;r++)for(let n=L-1;n>=0;n--){const f=F[n],q=F[(n+1)%L];if(f.x.os==null)f.x.os=STRIKE[q.p]&&!nah(q.p)&&q.x.os!=null&&!f.x.inx?q.x.os:Math.max(0,f.x.ox)}return A}
+Object.values(ANIM).forEach(distPrep);
 Object.values(ANIM).forEach(a=>a.d3=1); // alle Übungen in 3D
+// ---- Angesagte Kombinationen: Die Figur schlägt genau das, was gross auf dem Bildschirm steht, und wartet danach in der Deckung.
+// c = Ansage (z. B. '1 2k 3'), leer = nur Deckung; ex = Übung (bestimmt, ob Partner, Pratzen oder Sack). Liefert den Namen der Animation.
+function callAnim(c,ex){const B=ANIM[ex]||{},md=B.bag?'bag':B.pads?'pads':'',id='C.'+md+'.'+c;if(ANIM[id])return id;
+ const HOME=md?{}:{os:-34},f=[g('guard',240,c?420:1e7,'',[],Object.assign({},HOME))],T=c?ctok(c):[],ST={1:['jab','jabBody',185],2:['cross','crossBody',215],3:['hook','hookB',235],4:['hookR','hookR',235],5:['upper','upper',200],6:['upperR','upperR',210]};
+ let X={},hand='',sl=0;const add=(p,m,h,x)=>f.push(g(p,m,h,'',[],Object.assign({},X,x||{})));
+ T.forEach((t,n)=>{const nx=T[n+1],end=!nx;
+  if(t.n){const q=ST[t.n],p=q[t.k?1:0],hd=SHAND[p];
+   if(hand===hd)add('guard',200,20); // gleiche Hand zweimal: zuerst zurück
+   if(t.n===5)add('upLd',190,20);if(t.n===6)add('urLd',190,20);
+   add(p,q[2]+(t.k?35:0)+(hand&&hand!==hd?30:0),end?260:70);hand=hd;sl=0;return}
+  const w=t.w;if(hand)add('guard',220,60);hand='';
+  if(w==='Slip'){const o=sl%2===1;if(sl)add('guard',230,90);add('guard',200,40,{inx:.3,at:o?'cross':'jab'});add(o?'slipIn':'slipOut',200,end?420:200,{inx:1,at:o?'cross':'jab'});sl++}
+  else if(w==='Rolle'){const l=nx&&nx.n===3;add(l?'slipOut':'slipIn',210,40,{inx:.45,at:l?'hookR':'hook',os:md?-20:-52});add('duck',270,250,{inx:1,at:l?'hookR':'hook',os:md?-20:-66});add(l?'slipIn':'slipOut',230,40,{os:md?-20:-50})}
+  else if(w==='Zurück'){add('guard',230,40,{inx:.35});add('guard',220,220,{inx:1,ox:-34,os:md?0:-26});X={ox:-8}}
+  else if(w==='Parade'){add('guard',220,60,{inx:.35});add('parry',180,220,{inx:.9,os:md?0:-14})}
+  else if(w==='Block'){add('guard',220,60,{inx:.35});add('block',180,240,{inx:.9,os:1})}
+  else if(w==='Winkel'){X={oy:44,rot:-18};add('guard',430,900)}
+  else if(w==='Pivot'){X={rot:45};add('guard',520,900,md?{}:{os:-50})}
+  else if(w==='raus'){X={ox:-34};add('guard',340,900)}});
+ if(c)f.push(g('guard',X.rot?700:X.ox||X.oy?480:260,1e7,'',[],Object.assign({},HOME)));
+ const A=distPrep(Object.assign({f,d3:1,sm:1.5,call:1},md?{[md]:1}:{}));if(md==='bag')A.bagX=359;return ANIM[id]=A,id}
 const P3=new Set();
 const AN={slow:true,t0:0,raf:0,step:null};
 const animBox=(id,url)=>RX[id]?`<div class="anim" data-anim="${id}"><div class="p3v"></div><div class="acap"></div></div>`:hasM3(id)?m3Box(id,url):`<div class="anim" data-anim="${id}">${ANIM[id].d3?'<div class="p3v"></div>':'<svg viewBox="14 0 626 384"></svg>'}<div class="acap"></div>
@@ -1224,7 +1248,7 @@ function rxDraw(el,now,A){const R=RX[A.rx],box=el.querySelector('.p3v'),live=!P|
  const c=el.querySelector('.acap');if(c&&!el._capd){el._capd=1;c.innerHTML='<span class="atx">'+esc(EX[A.rx].cues[0])+'</span>'}}
 const flowOf=A=>{if(A.fa!==undefined)return A.fa;const F=A.f,L=F.length,o=[];F.forEach((f,n)=>{const a=F[n-1],b=F[n+1];if(!A.flow&&n>0&&n<L-1&&f.p==='guard'&&f.hold<=420&&!f.x.inx&&STRIKE[a.p]&&STRIKE[b.p]&&SHAND[a.p]&&SHAND[b.p]&&SHAND[a.p]!==SHAND[b.p]&&Math.abs((f.x.ox||0)-(a.x.ox||0))<16&&Math.abs((b.x.ox||0)-(a.x.ox||0))<34)return;
  const pr=o[o.length-1],lk=pr&&STRIKE[pr.p]&&STRIKE[f.p]&&SHAND[pr.p]!==SHAND[f.p];o.push(lk?Object.assign({},f,{move:Math.max(230,Math.min(290,f.move+30))}):f)});return A.fa=o.length===L?A:Object.assign({},A,{f:o,fa:null,cmb:undefined})};
-function animDraw(el,now){let A=ANIM[el.dataset.anim],F=A.f;if(A.rx)return rxDraw(el,now,A);if(A.spg&&!MIRX){MIRX=true;try{return animDraw(el,now)}finally{MIRX=false}}const slow=AN.slow&&!A.les,sm=A.sm||(slow?2.6:1),sh=A.les?1:slow&&AN.step==null?.7:1,FA=slow?flowOf(A):A;let i,k,i2,k2,i3,k3;
+function animDraw(el,now){let A=ANIM[el.dataset.anim],F=A.f;if(A.rx)return rxDraw(el,now,A);if(A.spg&&!MIRX){MIRX=true;try{return animDraw(el,now)}finally{MIRX=false}}const slow=AN.slow&&!A.les&&!A.call,sm=A.sm||(slow?2.6:1),sh=A.les||A.call?1:slow&&AN.step==null?.7:1,FA=slow?flowOf(A):A;let i,k,i2,k2,i3,k3;
  if(AN.step!=null){ // eine Phase in Schleife: kurz Ausgangsstellung, Bewegung, Endstellung halten
   el._mct=null;i=i2=AN.step%F.length;const m=F[i].move*sm||1,t=(now-AN.t0)%(600+m+F[i].hold*sh+900),kk=x=>x<600?0:Math.min(1,(x-600)/m);k=kk(t);k2=kk(Math.min(t+LEADMS*sm,600+m+F[i].hold*sh+899));i3=i;k3=kk(Math.min(t+TRUNKMS*sm,600+m+F[i].hold*sh+899));el._flow=false;el._ft=[i,Math.max(0,(t-600)/m),1+F[i].hold*sh/m]}
  else{let T=0;const mk=(m,h)=>{const o={m,h,s:T};T+=m+h;return o},L=F.length,FL=(FA||A).f,mcc=slow&&A.mc&&MC&&MC.clips[A.mc]||null,
@@ -1431,7 +1455,7 @@ function hookOver(at,u,O){const ss=(a,b)=>{const x=Math.max(0,Math.min(1,(u-a)/(
 function scene3(A,F,f,a,b,J,i,k,now,cyc,el){const mc=el&&el._mct!=null&&A.mc&&MC&&MC.clips[A.mc]||null,fl=!!(el&&el._flow);if(A.dum===undefined)A.dum=!A.top&&!A.f.some(x=>x.x.inx||x.x.ox>24||x.x.rot||x.x.oy); // am Dummy zeigbar: reine Schlagübungen
  const dummy=false,HITP={jab:'head',cross:'head',hook:'head',hookR:'head',upper:'head',upperR:'head',hK:'head',jL:'head',jabBody:'body',crossBody:'body',hookB:'body',xB:'body'},HSIDE={hook:1,hookB:1,hK:1,hookR:-1};
  const O=A.tape?[188+A.tape[0]*K3,A.tape[1]*K3]:[A.orbB?A.bagX:313,0],prev=F[(i-1+F.length)%F.length];
- const shifted=a.ox!==b.ox||a.oy!==b.oy||a.rot!==b.rot||a.orb!==b.orb||!!f.x.mv,showMove=!fl&&(f.p!=='guard'||shifted)&&(prev.p!==f.p||shifted),still=!fl&&k>=1;
+ const shifted=a.ox!==b.ox||a.oy!==b.oy||a.rot!==b.rot||a.orb!==b.orb||!!f.x.mv,showMove=!fl&&!A.call&&(f.p!=='guard'||shifted)&&(prev.p!==f.p||shifted),still=!fl&&k>=1;
  const me=body3(J,O),ja=body3(a,O),jb=body3(b,O);let op=null,palm=null;
  let land=HITP[f.p]?Math.max(0,Math.min(1,((J.kh==null?k:J.kh)-.82)*5.5)):0,hitHand=J.sh,hitId=i,hitZone=HITP[f.p]; // Treffermoment: wenn die Faust ankommt
  if(mc){land=0;hitHand='';const dur=mc.frames.length/mc.fps,tt=el._mct%dur;(mc.hits||[]).forEach((h,n)=>{const d=tt-h[0];if(d>=0&&d<.14){land=1-d/.14;hitHand=h[1];hitId=100+n+1000*Math.floor(el._mct/dur);hitZone=h[2]||'head'}})}
@@ -1494,15 +1518,17 @@ function startPlayer(o,res){const steps=o.steps.slice();if(!steps.length){toast(
  else{wake(true);go(0)}}
 function go(i,quiet){if(i>=P.steps.length)return finish(false);if(i<0)i=0;
  const prev=P.steps[P.i],natural=prev&&prev.k==='round'&&P.status[P.i]==='done';
- P.i=i;const s=P.steps[i];P.status[i]=undefined;P.warned=false;P.swapped=false;P.cd=null;P.held=false;if(AN.step!=null||s.pv){AN.step=null;AN.t0=performance.now()}P.up=0;P.callTxt='';P.nextCall=Date.now()+6000;P.nextCoach=Date.now()+22000+Math.random()*15000;P.remain=s.d*1000;P.last=Date.now();if(P.running)P.endAt=Date.now()+P.remain;
+ P.i=i;const s=P.steps[i];P.status[i]=undefined;P.warned=false;P.swapped=false;P.cd=null;P.held=false;if(AN.step!=null||s.pv){AN.step=null;AN.t0=performance.now()}P.up=0;P.callTxt='';P.can='';P.nextCall=Date.now()+6000;P.nextCoach=Date.now()+22000+Math.random()*15000;P.remain=s.d*1000;P.last=Date.now();if(P.running)P.endAt=Date.now()+P.remain;
  if(!quiet){let dl=450;if(s.k==='round'){if(!natural)bell(1);dl=natural?2000:1400}else if(s.k!=='rest'||!natural)beep(660);else dl=2000; // Ansage erst, wenn die Glocke ausgeklungen ist
   announce(s,dl)}
  renderPlayer()}
+// laufende Ansicht auf die angesagte Kombination umschalten (die Figur bleibt stehen, nur die Bewegung wechselt)
+function showCall(c,ex){if(!ANIM[ex])return;const el=$('#player .anim.big[data-anim]');P.can=callAnim(c,ex);if(el){el.dataset.anim=P.can;el._k=null;AN.step=null;AN.t0=performance.now()}}
 function tick(){if(!P||!P.running)return;const now=Date.now(),s=P.steps[P.i];P.activeMs+=Math.min(now-P.last,2000);
  if(s.d){P.remain=P.endAt-now;
   if(!P.warned&&S.warn&&s.d>=30&&P.remain<=10000&&s.k!=='prep'&&s.k!=='easy'){P.warned=true;clack();if(s.k==='round')say('Noch zehn Sekunden',0,600)}
   if(s.call&&now>=P.nextCall&&P.remain>6000){const pool=s.call===2?CALLS.concat(DCALLS):CALLS;let c;do{c=pool[Math.random()*pool.length|0]}while(c===P.callTxt);
-   P.callTxt=c;P.nextCall=now+7000+Math.random()*4000;beep(1100);say(callWords(c),0,300);const e=$('#pcall');if(e)e.innerHTML=callHTML(c)}
+   P.callTxt=c;P.nextCall=now+7000+Math.random()*4000;showCall(c,s.ex);beep(1100);say(callWords(c),0,300);const e=$('#pcall');if(e)e.innerHTML=callHTML(c)}
   if(s.k==='round'&&SWAP[s.ex]&&!P.swapped&&P.remain<=s.d*500){P.swapped=true;P.nextCoach=now+20000;fx('swap');beep(1100);setTimeout(()=>beep(1100),260);say('Wechsel. Rollen tauschen.',1,650);const e=$('#pswap');if(e)e.textContent='Rollen getauscht'}
   if(S.coach&&s.k==='round'&&!s.call&&s.d>=60&&s.ex&&EX[s.ex]&&EX[s.ex].cues.length&&now>=P.nextCoach&&P.remain>14000){P.nextCoach=now+30000+Math.random()*15000;const fc=focusCue(P.i);if(fc)say(fc.t)}
   if(now-(P.snapAt||0)>5000)snap();
@@ -1526,7 +1552,7 @@ const pBtns=src=>{const v=stepVid(src);return `<div class="pl-ctl"><button class
 function renderPlayer(){const s=P.steps[P.i],nx=P.steps[P.i+1];
  if(s.an){const keep=$('#player .anim[data-anim]');$('#player').innerHTML=lesScreen(s,nx);if(keep){const nw=$('#player .anim[data-anim="'+keep.dataset.anim+'"]');if(nw&&nw.className===keep.className&&P.li===P.i)nw.replaceWith(keep)}P.li=P.i;P.ri=P.i;P.rk=s.k;paint();snap();animStart();return}
  const pre=(s.k==='rest'||s.k==='prep'||s.k==='vid')&&nx&&nx.k!=='rest'?nx:null,src=pre||s,e=src.ex&&EX[src.ex],rx=s.k==='round'&&!!RX[s.ex],reps=!s.d&&!s.open&&!!s.info;
- const an=stepAn(src),call=s.call&&!pre,cues=(src.cues||(e?e.cues:[])||[]).slice(0,3);
+ const call=s.call&&!pre,an=call&&ANIM[s.ex]?(P.can||(P.can=callAnim('',s.ex))):stepAn(src),cues=(src.cues||(e?e.cues:[])||[]).slice(0,3);
  const grp=P.steps.filter(x=>x.b===src.b&&x.k!=='rest'&&x.k!=='vid'&&!x.prep),gi=grp.indexOf(src),nr=gi>=0&&grp.length>1?`${src.k==='round'?'Runde':'Übung'} ${gi+1} von ${grp.length}`:src.b||'';
  const state=!P.running?'Pausiert':P.held?'Fertig':pre?(s.k==='rest'?'Pause · gleich':'Gleich'):'Jetzt';
  const what=src.info&&!SWAP[src.ex]&&(src.d||pre)?`<b>${esc(src.info)}</b>${src.d&&src.th?'':e?' · '+e.desc:''}`:e?e.desc:'';
@@ -1538,7 +1564,7 @@ function renderPlayer(){const s=P.steps[P.i],nx=P.steps[P.i+1];
  ${call?`<div id="pcall" class="pcall">${P.callTxt?callHTML(P.callTxt):'<div class="cwords">Kombination folgt …</div>'}</div>`:rx?'':`${what?`<p class="pw">${what}</p>`:''}${cues.length?`<ol class="pcs">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`:''}`}
  ${s.k==='round'&&SWAP[s.ex]?`<div class="psw" id="pswap">${P.swapped?'Rollen getauscht':'Rollenwechsel zur Halbzeit'}</div>`:''}
  ${pBtns(src)}</div>`;
- if(keep){const nw=$('#player .anim[data-anim="'+keep.dataset.anim+'"]');if(nw&&nw.className===keep.className)nw.replaceWith(keep)} // laufende Ansicht behalten statt neu laden
+ if(keep){const nw=call?$('#player .anim[data-anim]'):$('#player .anim[data-anim="'+keep.dataset.anim+'"]');if(nw&&nw.className===keep.className){if(keep.dataset.anim!==nw.dataset.anim){keep.dataset.anim=nw.dataset.anim;keep._k=null;AN.t0=performance.now()}nw.replaceWith(keep)}} // laufende Ansicht behalten statt neu laden
  paint();snap();animStart()}
 window.addEventListener('resize',()=>{if(P&&$('#player').classList.contains('show'))paint()});
 function pause(v){if(!P||P.running===!v)return;P.running=!v;if(v){wake(false);hush()}else{P.last=Date.now();P.endAt=Date.now()+P.remain;wake(true)}renderPlayer()}
@@ -1636,7 +1662,7 @@ home(){const now=new Date(),di=dayIdx(now),wk=iso(monday(now)),s=sched(wk),tl=sc
  const planned=fl,nd=planned.filter(x=>doneIn(wk,x)).length;
  const run=!P&&getRun(),real=S.sessions.filter(x=>x.wid!=='cold'),lastSp=real.filter(x=>x.wid==='spar'&&x.notes).slice(-1)[0];
  const bk=real.length>=4&&(!S.lastExport||(new Date()-parseD(S.lastExport))/864e5>28);
- const intro=S.seenIntro?'':`<div class="card tipp"><span>🔊 <b>Ton an</b><br><span class="mut">Glocke: 1× Start, 3× Ende</span></span><span>📱 <b>iPad hinstellen</b><br><span class="mut">Es läuft von selbst durch</span></span><span>✋ <b>Antippen = Pause</b><br><span class="mut">Geht auch mit Handschuhen</span></span><button class="btn sm" data-a="introOk">Verstanden</button></div>`;
+ const intro=S.seenIntro?'':`<div class="card tipp"><span>🔊 <b>Ton an</b><br><span class="mut">Glocke: 1× Start, 3× Ende</span></span><span>📱 <b>Gerät hinstellen</b><br><span class="mut">Es läuft von selbst durch</span></span><span>✋ <b>Antippen = Pause</b><br><span class="mut">Geht auch mit Handschuhen</span></span><button class="btn sm" data-a="introOk">Verstanden</button></div>`;
  const les1=!!lesCard()&&(!wid||S.sessions.length<1);
  return `${intro}${les1?lesCard():''}${bk?`<div class="warn row"><span>💾 ${real.length} Einheiten sind nur auf diesem Gerät gespeichert${S.lastExport?' – letzte Sicherung '+dmy(parseD(S.lastExport)):''}.</span><span class="sp"></span><button class="btn sm" data-a="export">Jetzt sichern</button></div>`:''}${run?`<div class="warn row"><span>⏸ Unterbrochenes Training: <b>${esc(run.o.name)}</b> · Schritt ${run.i+1} von ${run.o.steps.length}</span><span class="sp"></span><button class="btn sm" data-a="runDrop">Verwerfen</button><button class="btn sm pri" data-a="runGo">Fortsetzen</button></div>`:''}${hero}
  ${les1?'':lesCard()}${tl.filter(x=>x!==wid).length?`<div class="row" style="margin-top:14px;gap:8px"><span class="mut">Heute auch geplant:</span>${tl.filter(x=>x!==wid).map(x=>`<button class="btn sm" data-a="${WI(x).partner?'spar':'go'}" data-w="${esc(x)}">▶ ${esc(WI(x).n)}</button>`).join('')}</div>`:''}
